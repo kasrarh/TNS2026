@@ -28,7 +28,12 @@ export async function POST(request: NextRequest) {
     const fileName = body?.fileName;
     const contentType = body?.contentType;
     const folder = typeof body?.folder === 'string' ? body.folder : 'abstracts';
-    const allowedFolders = new Set(['abstracts', 'speakers']);
+    // Sponsor videos can be large, so that folder allows up to 2 GB.
+    const folderLimits: Record<string, number> = {
+      abstracts: 50 * 1024 * 1024,
+      speakers: 50 * 1024 * 1024,
+      sponsors: 2 * 1024 * 1024 * 1024,
+    };
 
     if (!fileName || !contentType) {
       return NextResponse.json(
@@ -37,7 +42,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!allowedFolders.has(folder)) {
+    if (!Object.hasOwn(folderLimits, folder)) {
       return NextResponse.json(
         { error: 'Invalid upload folder' },
         { status: 400 }
@@ -51,7 +56,7 @@ export async function POST(request: NextRequest) {
       Bucket: process.env.AWS_BUCKET_NAME ?? '',
       Key: key,
       Conditions: [
-        ['content-length-range', 0, 50 * 1024 * 1024],
+        ['content-length-range', 0, folderLimits[folder]],
         ['starts-with', '$Content-Type', ''],
       ],
       Fields: {

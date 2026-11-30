@@ -12,6 +12,7 @@ import {
   parseYear,
   toEarlyCareerAbstractInput,
   toEmergingAbstractInput,
+  toStoredEsAnswers,
   validateEarlyCareerAbstract,
   validateEmergingAbstract,
   type AbstractProgram,
@@ -27,7 +28,7 @@ import { normalizeEmail } from "@/lib/db/roles";
 
 type SubmissionParts = Pick<
   AbstractSubmission2027Document,
-  "category" | "studies" | "role" | "safeguarding" | "eligibilityFlags"
+  "category" | "studies" | "role" | "safeguarding" | "eligibilityFlags" | "experience"
 >;
 
 function commonParts(input: CommonAbstractInput) {
@@ -103,6 +104,7 @@ function buildEmerging(body: Record<string, unknown>) {
           }
         : null,
     eligibilityFlags: null,
+    experience: toStoredEsAnswers(input.experience, input.experienceOther),
   };
 
   return { common: commonParts(input), parts };
@@ -130,16 +132,22 @@ function buildEarlyCareer(body: Record<string, unknown>) {
         ? parseYear(input.firstAppointmentYear)
         : null,
       careerBreaks: input.careerBreaks,
-      lookingFor: input.lookingFor,
-      lookingForOther: input.lookingFor.includes("Other")
-        ? input.lookingForOther || null
-        : null,
+      matching: {
+        primaryGoal: input.primaryGoal,
+        primaryGoalOther: input.primaryGoal === "Other" ? input.primaryGoalOther : null,
+        additionalGoals: input.additionalGoals,
+        expertise: input.expertise,
+        expertiseOther: input.expertise.includes("Other") ? input.expertiseOther : null,
+        guestQuestion: input.guestQuestion,
+        accessibilityNotes: input.accessibilityNotes,
+      },
     },
     safeguarding: null,
     eligibilityFlags: {
       ...flags,
       needsReview: flags.outsideResearchWindow || flags.outsideInvestigatorWindow,
     },
+    experience: null,
   };
 
   return { common: commonParts(input), parts };

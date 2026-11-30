@@ -11,6 +11,10 @@ export const COLLECTIONS = {
   sessions: "sessions",
   /** TNS2027 abstracts (Emerging + Early Career). The legacy "abstracts" collection holds TNS2026. */
   abstractSubmissions2027: "abstract_submissions_2027",
+  /** TNS2027 sponsors: one record per sponsor, with their private link token. */
+  sponsors2027: "sponsors_2027",
+  /** TNS2027 sponsor forms (Visibility, Digital Abstracts, Live Talk, ...). */
+  sponsorFormSubmissions2027: "sponsor_form_submissions_2027",
 } as const;
 
 export type CollectionName = (typeof COLLECTIONS)[keyof typeof COLLECTIONS];
@@ -56,11 +60,18 @@ export interface AttendeeProfileDocument {
   ticketType: string;
 }
 
+/**
+ * A login session. Only the SHA-256 hash of the cookie token is stored.
+ * See src/lib/auth/adminSession.ts.
+ */
 export interface SessionDocument {
   _id?: ObjectId;
-  userId: ObjectId;
+  /** Null for the admin configured by ADMIN_USERNAME / ADMIN_PASSWORD. */
+  userId: ObjectId | null;
+  role: UserRole;
   tokenHash: string;
   expiresAt: Date;
+  createdAt: Date;
 }
 
 export type AbstractSubmissionStatus =
@@ -111,9 +122,18 @@ export interface AbstractSubmission2027Document {
     researchStartYear: number;
     firstAppointmentYear: number | null;
     careerBreaks: string;
-    /** "What are you looking for at TNS2027?" — used to place pitch tables. */
-    lookingFor: string[];
-    lookingForOther: string | null;
+    /** Answers used to match the presenter with invited guests at the pitch lunch. */
+    matching: {
+      primaryGoal: string;
+      primaryGoalOther: string | null;
+      /** Up to two goals, or ["None"]. */
+      additionalGoals: string[];
+      /** Up to three. */
+      expertise: string[];
+      expertiseOther: string | null;
+      guestQuestion: string;
+      accessibilityNotes: string;
+    };
   } | null;
 
   /**
@@ -139,6 +159,13 @@ export interface AbstractSubmission2027Document {
     /** Set by the team once the signed consent form comes back. */
     guardianConsentReceived: boolean;
   } | null;
+
+  /**
+   * Emerging Scientists sections E–G (interests, networking, goals), keyed by
+   * question key from ES_QUESTIONS in src/lib/abstractForm.ts. Null for Early
+   * Career, and missing on ES submissions made before these sections existed.
+   */
+  experience?: Record<string, { answer: string | string[]; other: string | null }> | null;
 
   abstract: {
     title: string;
@@ -168,3 +195,77 @@ export const ABSTRACT_SUBMISSION_STATUSES: readonly AbstractSubmissionStatus[] =
   "waitlisted",
   "rejected",
 ];
+
+export type SponsorApprovalStatus = "pending" | "approved" | "declined";
+
+export interface SponsorUploadedFile {
+  url: string;
+  key: string | null;
+  name: string;
+  size: number;
+}
+
+export interface SponsorFileAnswer {
+  files: SponsorUploadedFile[];
+  link: string;
+}
+
+/**
+ * One TNS2027 sponsor. The `token` is the secret in their private link
+ * (/sponsor-forms/[token]); company name and tier on every form come from here.
+ */
+export interface Sponsor2027Document {
+  _id?: ObjectId;
+  companyName: string;
+  /** e.g. "panorama". */
+  tier: string;
+  contactName: string;
+  /** Stored lowercase. */
+  contactEmail: string;
+  token: string;
+  /** False turns the private link off. */
+  active: boolean;
+  /** True closes every form for editing. */
+  locked: boolean;
+  /** Guest Passes stays hidden until the team opens it. */
+  guestPassesOpen: boolean;
+  /** Guest passes left after presenter passes; null means the full tier allowance. */
+  guestPassesRemaining: number | null;
+  /** Internal notes from the team. Never shown to sponsors. */
+  notes: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/**
+ * One TNS2027 sponsor form submission. Questions differ by form and tier,
+ * so answers are stored by question key, as defined in src/lib/sponsorForms.ts.
+ */
+export interface SponsorFormSubmission2027Document {
+  _id?: ObjectId;
+  sponsorId: ObjectId;
+  /** e.g. "visibility", "digital-abstracts". */
+  form: string;
+  /** Copied from the sponsor record, e.g. "panorama". */
+  tier: string;
+  /** Copied from the sponsor record. */
+  companyName: string;
+  contact: { name: string; email: string };
+  answers: Record<string, unknown>;
+  /** Every uploaded file, flattened for the admin view. */
+  files: (SponsorUploadedFile & { field: string })[];
+
+  /** Pre-Summit Video only: the abstract must be approved before step 2. */
+  approval?: SponsorApprovalStatus;
+  approvedAt?: Date | null;
+  step2?: {
+    englishVideo: SponsorFileAnswer;
+    frenchVideo: SponsorFileAnswer | null;
+    submittedAt: Date;
+  } | null;
+
+  /** Internal notes from the team. Never shown to sponsors. */
+  notes?: string;
+  submittedAt: Date;
+  updatedAt: Date;
+}

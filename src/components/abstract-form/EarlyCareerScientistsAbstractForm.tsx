@@ -3,7 +3,9 @@
 /*
  * Every piece of text shown to applicants on this page is copied verbatim
  * (including bold) from
- * "01a-ECS-TNS2027 Abstract Submission Form Early Career Scientists.docx".
+ * "01a-ECS-TNS2027 Abstract Submission Form Early Career Scientists.docx",
+ * with the edits from "ECS_Abstract_Form_Feedback.docx" (intro last line,
+ * pitch lunch matching questions, attendance and consent declarations).
  * Do not reword it here; change the source document first.
  */
 
@@ -11,9 +13,20 @@ import Link from "next/link";
 import {
   ECS_CATEGORIES,
   ECS_DECLARATIONS,
+  ECS_ADDITIONAL_GOALS_MAX,
+  ECS_EXPERTISE,
+  ECS_EXPERTISE_MAX,
+  ECS_GOALS,
+  ECS_GUEST_QUESTION_SUGGESTED_WORDS,
   ECS_INVESTIGATOR_CATEGORY,
-  ECS_LOOKING_FOR,
+  ECS_MATCHING_INTRO,
+  ECS_MATCHING_LABELS,
+  ECS_NONE,
+  ECS_OTHER,
+  ECS_OTHER_MAX_CHARS,
   ECS_SECTORS,
+  ECS_SHORT_ANSWER_MAX_CHARS,
+  countWords,
   emptyEarlyCareerInput,
   validateEarlyCareerAbstract,
   type EarlyCareerAbstractInput,
@@ -90,12 +103,39 @@ export default function EarlyCareerScientistsAbstractForm() {
     disabled: isSubmitting,
   };
 
-  function toggleLookingFor(option: string, checked: boolean) {
-    const next = checked
-      ? [...form.lookingFor, option]
-      : form.lookingFor.filter((v) => v !== option);
-    setField("lookingFor", next);
+  function choosePrimaryGoal(option: string) {
+    setField("primaryGoal", option);
+    // A goal can't be both primary and additional.
+    if (form.additionalGoals.includes(option)) {
+      setField(
+        "additionalGoals",
+        form.additionalGoals.filter((v) => v !== option)
+      );
+    }
   }
+
+  function toggleAdditionalGoal(option: string, checked: boolean) {
+    if (option === ECS_NONE) {
+      setField("additionalGoals", checked ? [ECS_NONE] : []);
+      return;
+    }
+    const others = form.additionalGoals.filter((v) => v !== ECS_NONE);
+    setField(
+      "additionalGoals",
+      checked ? [...others, option] : others.filter((v) => v !== option)
+    );
+  }
+
+  function toggleExpertise(option: string, checked: boolean) {
+    setField(
+      "expertise",
+      checked
+        ? [...form.expertise, option]
+        : form.expertise.filter((v) => v !== option)
+    );
+  }
+
+  const guestQuestionWords = countWords(form.guestQuestion);
 
   return (
     <section className={base.page}>
@@ -109,7 +149,9 @@ export default function EarlyCareerScientistsAbstractForm() {
 
         <div className={base.card}>
           <form className={base.form} onSubmit={handleSubmit} noValidate>
-            <CallIntroduction />
+            <CallIntroduction
+              callLine="This call is for Early Career Scientists who want to present their work, build connections and receive feedback through the TNS 2027 ECS program."
+            />
 
             {/* General information */}
             <section className={base.section}>
@@ -354,31 +396,164 @@ export default function EarlyCareerScientistsAbstractForm() {
 
             {/* C. Scientific Abstract Submission */}
             <ScientificAbstractSection {...sectionProps} letter="C">
-              <fieldset className={base.field}>
+              <div className={styles.prose}>
+                <p>{ECS_MATCHING_INTRO}</p>
+              </div>
+
+              {/* 1. Primary goal */}
+              <fieldset
+                className={base.field}
+                data-invalid={errors.primaryGoal ? "true" : undefined}
+              >
                 <legend className={base.label}>
-                  What are you looking for at TNS2027?
+                  1. {ECS_MATCHING_LABELS.primaryGoal}
+                  <span className={base.required}>*</span>
                 </legend>
-                <p className={base.hint}>
-                  Helps match you with the right people at the pitch session
-                </p>
-                <div className={base.grid2}>
-                  {ECS_LOOKING_FOR.map((option) => (
-                    <CheckboxField
-                      key={option}
-                      checked={form.lookingFor.includes(option)}
-                      onChange={(checked) => toggleLookingFor(option, checked)}
-                      label={option}
-                      disabled={isSubmitting}
-                    />
+                <p className={base.hint}>Select one primary goal.</p>
+                <div className={base.checklist}>
+                  {[...ECS_GOALS, ECS_OTHER].map((option) => (
+                    <label key={option} className={styles.checkbox}>
+                      <input
+                        type="radio"
+                        name="primaryGoal"
+                        value={option}
+                        checked={form.primaryGoal === option}
+                        onChange={() => choosePrimaryGoal(option)}
+                        disabled={isSubmitting}
+                      />
+                      <span>{option === ECS_OTHER ? "Other — please describe" : option}</span>
+                    </label>
                   ))}
                 </div>
-                {form.lookingFor.includes("Other") && (
-                  <TextField {...f("lookingForOther")} label="Other" />
+                {form.primaryGoal === ECS_OTHER && (
+                  <TextField
+                    {...f("primaryGoalOther")}
+                    label="Please describe"
+                    required
+                    full
+                    maxLength={ECS_OTHER_MAX_CHARS}
+                  />
                 )}
-                {errors.lookingFor && (
-                  <p className={styles.fieldError}>{errors.lookingFor}</p>
+                {errors.primaryGoal && (
+                  <p className={styles.fieldError}>{errors.primaryGoal}</p>
                 )}
               </fieldset>
+
+              {/* 2. Other goals */}
+              <fieldset
+                className={base.field}
+                data-invalid={errors.additionalGoals ? "true" : undefined}
+              >
+                <legend className={base.label}>
+                  2. {ECS_MATCHING_LABELS.additionalGoals}
+                  <span className={base.required}>*</span>
+                </legend>
+                <p className={base.hint}>
+                  Select up to two additional goals from the same list, or select
+                  “None.”
+                </p>
+                <div className={base.checklist}>
+                  {[...ECS_GOALS, ECS_NONE].map((option) => {
+                    const checked = form.additionalGoals.includes(option);
+                    const isPrimary = option === form.primaryGoal;
+                    const full =
+                      option !== ECS_NONE &&
+                      !checked &&
+                      form.additionalGoals.filter((v) => v !== ECS_NONE).length >=
+                        ECS_ADDITIONAL_GOALS_MAX;
+                    return (
+                      <CheckboxField
+                        key={option}
+                        checked={checked}
+                        onChange={(on) => toggleAdditionalGoal(option, on)}
+                        label={isPrimary ? `${option} (your primary goal)` : option}
+                        disabled={isSubmitting || isPrimary || full}
+                      />
+                    );
+                  })}
+                </div>
+                {errors.additionalGoals && (
+                  <p className={styles.fieldError}>{errors.additionalGoals}</p>
+                )}
+              </fieldset>
+
+              {/* 3. Expertise */}
+              <fieldset
+                className={base.field}
+                data-invalid={errors.expertise ? "true" : undefined}
+              >
+                <legend className={base.label}>
+                  3. {ECS_MATCHING_LABELS.expertise}
+                  <span className={base.required}>*</span>
+                </legend>
+                <p className={base.hint}>Select up to three.</p>
+                <div className={base.checklist}>
+                  {[...ECS_EXPERTISE, ECS_OTHER].map((option) => {
+                    const checked = form.expertise.includes(option);
+                    return (
+                      <CheckboxField
+                        key={option}
+                        checked={checked}
+                        onChange={(on) => toggleExpertise(option, on)}
+                        label={option === ECS_OTHER ? "Other: please specify" : option}
+                        disabled={
+                          isSubmitting ||
+                          (!checked && form.expertise.length >= ECS_EXPERTISE_MAX)
+                        }
+                      />
+                    );
+                  })}
+                </div>
+                {form.expertise.includes(ECS_OTHER) && (
+                  <TextField
+                    {...f("expertiseOther")}
+                    label="Please specify"
+                    required
+                    full
+                    maxLength={ECS_OTHER_MAX_CHARS}
+                  />
+                )}
+                {errors.expertise && (
+                  <p className={styles.fieldError}>{errors.expertise}</p>
+                )}
+              </fieldset>
+
+              {/* 4. Question for a guest */}
+              <TextField
+                {...f("guestQuestion")}
+                label={`4. ${ECS_MATCHING_LABELS.guestQuestion}`}
+                required
+                full
+                multiline
+                rows={3}
+                maxLength={ECS_SHORT_ANSWER_MAX_CHARS}
+                hint={
+                  <>
+                    Short answer; suggested maximum: {ECS_GUEST_QUESTION_SUGGESTED_WORDS} words.
+                    <br />
+                    Example: “What evidence would an industry partner need before
+                    exploring my diagnostic tool?”
+                  </>
+                }
+                extra={
+                  <p className={base.hint}>
+                    {guestQuestionWords} / {ECS_GUEST_QUESTION_SUGGESTED_WORDS} words
+                    {guestQuestionWords > ECS_GUEST_QUESTION_SUGGESTED_WORDS &&
+                      " (a little over the suggested length; that's fine, but shorter is easier to match)"}
+                  </p>
+                }
+              />
+
+              {/* 5. Anything else */}
+              <TextField
+                {...f("accessibilityNotes")}
+                label={`5. ${ECS_MATCHING_LABELS.accessibilityNotes}`}
+                full
+                multiline
+                rows={3}
+                maxLength={ECS_SHORT_ANSWER_MAX_CHARS}
+                hint="Optional short answer."
+              />
             </ScientificAbstractSection>
 
             {/* D. Declarations */}

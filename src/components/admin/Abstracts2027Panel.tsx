@@ -1,7 +1,14 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { ECS_CATEGORIES, ES_CATEGORIES } from "@/lib/abstractForm";
+import {
+  ECS_CATEGORIES,
+  ECS_MATCHING_LABELS,
+  ES_CATEGORIES,
+  ES_QUESTIONS,
+  ES_QUESTION_SECTIONS,
+  esAnswerText,
+} from "@/lib/abstractForm";
 import {
   ABSTRACT_SUBMISSION_STATUSES,
   type AbstractSubmission2027Document,
@@ -118,6 +125,21 @@ function Flags({ s }: { s: Submission }) {
   );
 }
 
+/** ECS pitch lunch matching answers, with "Other" text filled in. */
+function primaryGoal(s: Submission) {
+  const m = s.role?.matching;
+  if (!m) return "";
+  return m.primaryGoal === "Other" && m.primaryGoalOther ? `Other: ${m.primaryGoalOther}` : m.primaryGoal;
+}
+
+function expertise(s: Submission, sep: string) {
+  const m = s.role?.matching;
+  if (!m) return "";
+  return m.expertise
+    .map((v) => (v === "Other" && m.expertiseOther ? `Other: ${m.expertiseOther}` : v))
+    .join(sep);
+}
+
 function toCsv(rows: Submission[]) {
   const header = [
     "Submitted (ET)", "Status", "Program", "Category", "First name", "Last name",
@@ -129,7 +151,10 @@ function toCsv(rows: Submission[]) {
     "Emergency contact", "Emergency relationship", "Emergency phone",
     "Consent received", "Eligibility review", "Title", "Authors",
     "Affiliations", "Scientific area", "Abstract", "Word count", "Keywords",
-    "Looking for", "Reviewer notes",
+    "Primary goal", "Other goals", "Expertise wanted", "Question for a guest",
+    "Accessibility / other notes",
+    ...ES_QUESTIONS.map((q) => q.label),
+    "Reviewer notes",
   ];
   const cell = (v: unknown) => {
     const text = v === null || v === undefined ? "" : String(v);
@@ -154,7 +179,9 @@ function toCsv(rows: Submission[]) {
     needsEligibilityReview(s) ? "Yes" : "", s.abstract.title, s.abstract.authors,
     s.abstract.affiliations, scientificArea(s), s.abstract.body,
     s.abstract.wordCount, s.abstract.keywords.join("; "),
-    [...(s.role?.lookingFor ?? []), s.role?.lookingForOther].filter(Boolean).join("; "),
+    primaryGoal(s), s.role?.matching?.additionalGoals.join("; "), expertise(s, "; "),
+    s.role?.matching?.guestQuestion, s.role?.matching?.accessibilityNotes,
+    ...ES_QUESTIONS.map((q) => esAnswerText(q, s.experience?.[q.key])),
     s.reviewerNotes,
   ].map(cell).join(","));
   return [header.map(cell).join(","), ...lines].join("\r\n");
@@ -260,10 +287,21 @@ function SubmissionDetail({
                 />
               )}
               <DetailItem label="Career breaks" value={s.role.careerBreaks} />
-              <DetailItem
-                label="Looking for"
-                value={[...s.role.lookingFor, s.role.lookingForOther].filter(Boolean).join(", ")}
-              />
+              {s.role.matching && (
+                <>
+                  <DetailItem label={ECS_MATCHING_LABELS.primaryGoal} value={primaryGoal(s)} />
+                  <DetailItem
+                    label={ECS_MATCHING_LABELS.additionalGoals}
+                    value={s.role.matching.additionalGoals.join(", ")}
+                  />
+                  <DetailItem label={ECS_MATCHING_LABELS.expertise} value={expertise(s, ", ")} />
+                  <DetailItem label={ECS_MATCHING_LABELS.guestQuestion} value={s.role.matching.guestQuestion} />
+                  <DetailItem
+                    label={ECS_MATCHING_LABELS.accessibilityNotes}
+                    value={s.role.matching.accessibilityNotes}
+                  />
+                </>
+              )}
             </dl>
           </section>
         )}
@@ -301,6 +339,27 @@ function SubmissionDetail({
           </section>
         )}
       </div>
+
+      {s.experience && (
+        <div className="admin-detail-grid">
+          {ES_QUESTION_SECTIONS.map((section) => (
+            <section key={section.letter}>
+              <h4>
+                {section.letter}. {section.title}
+              </h4>
+              <dl>
+                {section.questions.map((q) => (
+                  <DetailItem
+                    key={q.key}
+                    label={q.label}
+                    value={esAnswerText(q, s.experience?.[q.key], ", ")}
+                  />
+                ))}
+              </dl>
+            </section>
+          ))}
+        </div>
+      )}
 
       <section className="admin-detail-abstract">
         <h4>{s.abstract.title}</h4>

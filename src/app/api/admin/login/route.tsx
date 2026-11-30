@@ -1,50 +1,56 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import clientPromise from '@/lib/mongodb';
+import { createAdminSession } from '@/lib/auth/adminSession';
 import { verifyPassword } from '@/lib/auth/password';
-import { COLLECTIONS, DB_NAME } from '@/lib/db/schema';
+import { COLLECTIONS, DB_NAME, type UserDocument } from '@/lib/db/schema';
+
+/** Constant-time string comparison (hashing first makes the lengths equal). */
+function safeEqual(a: string, b: string) {
+  const ha = createHash('sha256').update(a).digest();
+  const hb = createHash('sha256').update(b).digest();
+  return timingSafeEqual(ha, hb);
+}
 
 export async function POST(request: NextRequest) {
-  const { username, password } = await request.json();
+  try {
+    const { username, password } = await request.json();
 
-  if (typeof username !== 'string' || typeof password !== 'string') {
-    return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
-  }
+    if (typeof username !== 'string' || typeof password !== 'string' || !username || !password) {
+      return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
+    }
 
-  const adminUsername = process.env.ADMIN_USERNAME;
-  const adminPassword = process.env.ADMIN_PASSWORD;
-  const envMatch = username === adminUsername && password === adminPassword;
+    // Admin configured in the environment.
+    const adminUsername = process.env.ADMIN_USERNAME;
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    if (
+      adminUsername &&
+      adminPassword &&
+      safeEqual(username, adminUsername) &&
+      safeEqual(password, adminPassword)
+    ) {
+      await createAdminSession(null);
+      return NextResponse.json({ success: true });
+    }
 
-  let dbMatch = false;
-  if (!envMatch) {
-    const client = await clientPromise;
-    const users = client.db(DB_NAME).collection(COLLECTIONS.users);
-    const login = username.trim().toLowerCase();
+    // Admin users stored in the database.
+    const users = (await clientPromise).db(DB_NAME).collection<UserDocument>(COLLECTIONS.users);
     const user = await users.findOne({
-      email: login,
+      email: username.trim().toLowerCase(),
       role: 'admin',
       status: 'active',
     });
 
     if (user?.passwordHash && verifyPassword(password, String(user.passwordHash))) {
-      dbMatch = true;
       const now = new Date();
-      await users.updateOne(
-        { _id: user._id },
-        { $set: { lastLoginAt: now, updatedAt: now } },
-      );
+      await users.updateOne({ _id: user._id }, { $set: { lastLoginAt: now, updatedAt: now } });
+      await createAdminSession(user._id);
+      return NextResponse.json({ success: true });
     }
+
+    return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
+  } catch (error) {
+    console.error('Error during admin login:', error);
+    return NextResponse.json({ error: 'Login failed. Please try again.' }, { status: 500 });
   }
-
-  if (envMatch || dbMatch) {
-    const cookieStore = await cookies();
-    cookieStore.set('admin-session', 'true', {
-      sameSite: 'strict',
-      maxAge: 60 * 60 * 24, // 1 day
-    });
-
-    return NextResponse.json({ success: true });
-  }
-
-  return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
 }
