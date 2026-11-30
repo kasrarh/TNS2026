@@ -46,4 +46,20 @@ export async function ensureIndexes(db: Db): Promise<void> {
       name: "sessions_expiresAt_ttl",
     },
   ]);
+
+  await db.collection(COLLECTIONS.sponsors2027).createIndex(
+    { token: 1 },
+    { unique: true, name: "sponsors_token_unique" }
+  );
+
+  await db.collection(COLLECTIONS.sponsorFormSubmissions2027).createIndexes([
+    {
+      key: { sponsorId: 1, form: 1 },
+      name: "sponsor_forms_sponsorId_form",
+    },
+    {
+      key: { form: 1, submittedAt: -1 },
+      name: "sponsor_forms_form_submittedAt",
+    },
+  ]);
 }

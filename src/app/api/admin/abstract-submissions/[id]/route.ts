@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
+import { requireAdmin } from "@/lib/auth/adminSession";
 import { ObjectId } from "mongodb";
 import clientPromise from "@/lib/mongodb";
 import {
@@ -21,10 +21,8 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const cookieStore = await cookies();
-    if (!cookieStore.get("admin-session")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const denied = await requireAdmin();
+    if (denied) return denied;
 
     const { id } = await params;
     if (!ObjectId.isValid(id)) {

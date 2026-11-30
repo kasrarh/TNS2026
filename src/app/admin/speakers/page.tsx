@@ -129,6 +129,9 @@ export default function AdminSpeakersPage() {
           <Link href="/admin/tns2027-signups" className={adminNavLinkClass()}>
             TNS2027 Emails
           </Link>
+          <Link href="/admin/sponsors" className={adminNavLinkClass()}>
+            Sponsors
+          </Link>
           <button
             type="button"
             onClick={handleLogout}

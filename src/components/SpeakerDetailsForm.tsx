@@ -8,6 +8,7 @@ import {
   isAllowedSpeakerPhoto,
   type YesNo,
 } from "@/lib/speakerForm";
+import { uploadToS3 } from "@/lib/uploadToS3";
 import styles from "./SpeakerDetailsForm.module.css";
 
 const LUMA_URL = "https://luma.com/tns2027?coupon=INVITED-SPEAKER";
@@ -98,43 +99,7 @@ export default function SpeakerDetailsForm() {
   }
 
   async function uploadPhoto(file: File) {
-    const tokenResponse = await fetch("/api/upload-token", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        fileName: file.name,
-        contentType: file.type,
-        folder: "speakers",
-      }),
-    });
-
-    if (!tokenResponse.ok) {
-      const data = await tokenResponse.json().catch(() => null);
-      throw new Error(data?.error || "Failed to get photo upload token.");
-    }
-
-    const tokenPayload = await tokenResponse.json();
-    const { presignedUrl, fields, objectUrl, key } = tokenPayload;
-    if (!presignedUrl || !fields || !objectUrl) {
-      throw new Error("Invalid photo upload token response.");
-    }
-
-    const s3Data = new FormData();
-    Object.entries(fields).forEach(([fieldKey, value]) => {
-      s3Data.append(fieldKey, value as string);
-    });
-    s3Data.append("file", file);
-
-    const s3UploadResponse = await fetch(presignedUrl, {
-      method: "POST",
-      body: s3Data,
-    });
-
-    if (!s3UploadResponse.ok) {
-      throw new Error("Failed to upload photo to S3.");
-    }
-
-    return { objectUrl: objectUrl as string, key: (key as string) || null };
+    return uploadToS3(file, "speakers");
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
