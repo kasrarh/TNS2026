@@ -1,5 +1,14 @@
 /* Extras on top of SpeakerDetailsForm.module.css for the abstract forms. */
 
+.heroSubtitle {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.6em;
+  font-weight: 600;
+  line-height: 1.35;
+  color: rgba(238, 240, 243, 0.9);
+}
+
 .fieldError {
   margin: 0;
   font-size: 0.82rem;

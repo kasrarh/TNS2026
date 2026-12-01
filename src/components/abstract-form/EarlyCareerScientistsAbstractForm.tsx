@@ -52,7 +52,7 @@ const KEY_DATES: [string, string][] = [
   ["Submission deadline", "31 January 2027, 11:59 PM ET"],
   ["Decisions sent", "By 10 February 2027"],
   ["Register with presenter code", "By 26 February 2027"],
-  ["5-slide deck and Spotlight video due", "By 28 February 2027"],
+  ["5-slide deck due", "By 28 February 2027"],
   ["Decks live on TNS website", "From 1 March 2027"],
   ["Summit", "27–29 April 2027, MaRS Discovery District, Toronto"],
 ];
@@ -141,7 +141,13 @@ export default function EarlyCareerScientistsAbstractForm() {
     <section className={base.page}>
       <div className={base.shell}>
         <div className={base.hero}>
-          <h1>TNS2027 Abstract Submission Form: Early Career Scientist</h1>
+          <h1>
+            TNS2027 Abstract Submission Form
+            <span className={styles.heroSubtitle}>
+              The Expansive Experience for our Early Career Scientists:
+              &ldquo;Our pillars. Our leaders. Our visionaries.&rdquo;
+            </span>
+          </h1>
           <p>
             <strong>Deadline - 26 January 2027</strong>
           </p>
@@ -224,8 +230,9 @@ export default function EarlyCareerScientistsAbstractForm() {
                   <li>
                     You present it <strong>in person by pitching</strong>: at
                     the Early Career Scientists pitch session on Day 1, you
-                    host your own standing table during lunch while attendees,
-                    partners and vendors come to hear about your work.
+                    host your own standing table during lunch while a carefully
+                    curated panel of partners and technology experts come to
+                    hear about your work.
                   </li>
                 </ul>
                 <p>Selected presenters must attend in person.</p>
@@ -288,8 +295,8 @@ export default function EarlyCareerScientistsAbstractForm() {
                 <ul className={styles.infoList}>
                   <li>
                     <strong>Pitch session during lunch (Day 1).</strong> Host
-                    your own table and meet attendees, partners and technology
-                    leaders.
+                    your own table with carefully curated partners and
+                    technology leaders.
                   </li>
                   <li>
                     <strong>
