@@ -29,7 +29,7 @@ export interface HeroSectionProps {
   backgroundImage?: string;
   /** Optional looping, muted background video (mp4). */
   backgroundVideo?: string;
-  /** Poster/fallback image for the background video (also shown for reduced motion & small screens). */
+  /** Poster/fallback image for the background video (also shown for reduced motion). */
   backgroundPoster?: string;
   /** When false, the 3D globe column is omitted. Defaults to true. */
   showGlobe?: boolean;
@@ -60,15 +60,13 @@ export default function HeroSection({
   const [statCounts, setStatCounts] = useState<number[]>(stats.map(() => 0));
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  // Video is only rendered client-side once we know the viewer wants motion and
-  // isn't on a small screen, so mobile / reduced-motion users never download it.
+  // Video is only rendered client-side once we know the viewer wants motion,
+  // so reduced-motion users never download it.
   const [videoEnabled, setVideoEnabled] = useState(false);
 
   useEffect(() => {
     if (!backgroundVideo) return;
-    const query = window.matchMedia(
-      "(prefers-reduced-motion: reduce), (max-width: 768px)",
-    );
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setVideoEnabled(!query.matches);
     update();
     query.addEventListener("change", update);
