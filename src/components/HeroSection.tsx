@@ -33,6 +33,8 @@ export interface HeroSectionProps {
   backgroundPoster?: string;
   /** When false, the 3D globe column is omitted. Defaults to true. */
   showGlobe?: boolean;
+  /** Optional small content (e.g. a text link) shown beneath the action buttons. */
+  afterActions?: React.ReactNode;
 }
 
 function easeOutCubic(progress: number) {
@@ -51,6 +53,7 @@ export default function HeroSection({
   backgroundVideo,
   backgroundPoster,
   showGlobe = true,
+  afterActions,
 }: HeroSectionProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [ticketModal, setTicketModal] = useState(false);
@@ -188,7 +191,7 @@ export default function HeroSection({
                   {actions.map((action) =>
                     action.href ? (
                       <a
-                        key={action.label}
+                        key={`${action.label}-${action.sublabel ?? ""}`}
                         className={`btn ${action.variant ?? "btn-primary"}${action.sublabel ? " btn-stacked" : ""}`}
                         href={action.href}
                       >
@@ -196,7 +199,7 @@ export default function HeroSection({
                       </a>
                     ) : (
                       <button
-                        key={action.label}
+                        key={`${action.label}-${action.sublabel ?? ""}`}
                         type="button"
                         className={`btn ${action.variant ?? "btn-primary"}${action.sublabel ? " btn-stacked" : ""}`}
                         onClick={action.onClick}
@@ -207,6 +210,8 @@ export default function HeroSection({
                   )}
                 </div>
               )}
+
+              {afterActions && <div className="hero-after-actions">{afterActions}</div>}
             </div>
           </div>
         </div>

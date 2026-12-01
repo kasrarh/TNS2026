@@ -223,7 +223,13 @@ export default function EmergingScientistsAbstractForm() {
     <section className={base.page}>
       <div className={base.shell}>
         <div className={base.hero}>
-          <h1>TNS2027 Abstract Submission Form: Emerging Scientists Program</h1>
+          <h1>
+            TNS2027 Abstract Submission Form
+            <span className={styles.heroSubtitle}>
+              The Emergence Experience: An experiential program for Emerging
+              Scientists
+            </span>
+          </h1>
           <p>
             <strong>Deadline - 26 January 2027</strong>
           </p>
@@ -482,7 +488,6 @@ export default function EmergingScientistsAbstractForm() {
                   Supervisor, teacher or mentor: name and email
                   <span className={base.required}>*</span>
                 </p>
-                <p className={base.hint}>Confirms the work is genuine</p>
                 <div className={base.grid2}>
                   <TextField {...f("supervisorName")} label="Name" required />
                   <TextField {...f("supervisorEmail")} label="Email" required type="email" />

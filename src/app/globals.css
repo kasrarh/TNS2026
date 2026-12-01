@@ -604,6 +604,26 @@ p {
 	gap: 12px
 }
 
+.hero-after-actions {
+	margin-top: 16px;
+}
+
+.hero-text-link {
+	color: rgba(238, 242, 246, 0.85);
+	font-size: 0.92rem;
+	letter-spacing: 0.02em;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+	text-decoration-color: rgba(238, 242, 246, 0.4);
+	transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.hero-text-link:hover,
+.hero-text-link:focus-visible {
+	color: #fff;
+	text-decoration-color: currentColor;
+}
+
 /* overlay helpers (desktop layout unaffected) */
 .hero-overlay {
 	width: 100%;
