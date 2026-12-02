@@ -2,11 +2,13 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
+  ABSTRACT_ALLOWANCE,
   PRE_SUMMIT_VIDEO_UPLOAD,
   SPONSOR_FORMS,
   SPONSOR_TIERS,
   allFields,
   answerToText,
+  formsForTier,
   getSponsorForm,
   guestPassAllowance,
   tierLabel,
@@ -95,6 +97,93 @@ function badgeClass(status: FormStatus) {
     default:
       return "admin-badge admin-badge-approved";
   }
+}
+
+/** The warning shown before a sponsor's tier is changed. */
+function tierChangeMessage(s: SponsorRow, next: TierSlug) {
+  const lines = [
+    `This will change the tier of ${s.companyName} from ${tierLabel(s.tier)} to ${tierLabel(next)}.`,
+    "",
+    `Their private link stays the same, and their page will show the ${tierLabel(next)} forms and limits straight away.`,
+  ];
+  const before = formsForTier(s.tier).map((f) => f.slug);
+  const after = formsForTier(next).map((f) => f.slug);
+  const added = after.filter((f) => !before.includes(f));
+  const removed = before.filter((f) => !after.includes(f));
+  const submitted = (slug: string) => s.submissions.filter((x) => x.form === slug).length;
+
+  if (added.length) {
+    lines.push("", `New forms for them: ${added.map((f) => SPONSOR_FORMS[f].name).join(", ")}.`);
+  }
+  if (removed.length) {
+    const withData = removed.filter((f) => submitted(f) > 0);
+    lines.push("", `No longer part of their tier: ${removed.map((f) => SPONSOR_FORMS[f].name).join(", ")}.`);
+    if (withData.length) {
+      lines.push(
+        `What they already submitted for ${withData.map((f) => SPONSOR_FORMS[f].name).join(", ")} is kept and stays visible here, but is hidden from the sponsor. It comes back if you change the tier back.`
+      );
+    }
+  }
+  const abstracts = submitted("digital-abstracts");
+  if (abstracts > ABSTRACT_ALLOWANCE[next]) {
+    lines.push(
+      "",
+      `They have ${abstracts} digital abstracts, but ${tierLabel(next)} includes ${ABSTRACT_ALLOWANCE[next]}. All ${abstracts} are kept; they cannot add more.`
+    );
+  }
+  const passes = guestPassAllowance(next);
+  if (s.guestPassesRemaining !== null && s.guestPassesRemaining > passes) {
+    lines.push("", `Guest passes left will be lowered from ${s.guestPassesRemaining} to ${passes}, the ${tierLabel(next)} allowance.`);
+  }
+  lines.push(
+    "",
+    "Answers to questions the new tier does not ask are kept too. Where the new tier allows fewer entries (for example, guests), the sponsor will only see that many when they next edit the form.",
+    "",
+    "Change the tier?"
+  );
+  return lines.join("\n");
+}
+
+function TierEditor({
+  sponsor,
+  onPatch,
+  onDone,
+  saving,
+}: {
+  sponsor: SponsorRow;
+  onPatch: (id: string, patch: Patch) => Promise<boolean>;
+  onDone: () => void;
+  saving: boolean;
+}) {
+  const [next, setNext] = useState<TierSlug>(sponsor.tier);
+
+  async function apply() {
+    if (next === sponsor.tier) return;
+    if (!window.confirm(tierChangeMessage(sponsor, next))) return;
+    if (await onPatch(sponsor._id, { tier: next })) onDone();
+  }
+
+  return (
+    <div className="sponsor-guest sponsor-tier-edit">
+      <label>
+        <span>Tier</span>
+        <select className="admin-select" value={next} onChange={(e) => setNext(e.target.value as TierSlug)}>
+          {SPONSOR_TIERS.map((t) => (
+            <option key={t.slug} value={t.slug}>
+              {t.label}{t.slug === sponsor.tier ? " (current)" : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="button" className="admin-action admin-action-save" disabled={saving || next === sponsor.tier}
+        onClick={apply}>
+        Change tier
+      </button>
+      <button type="button" className="admin-action admin-action-pending" disabled={saving} onClick={onDone}>
+        Cancel
+      </button>
+    </div>
+  );
 }
 
 const VIDEO_FIELDS = PRE_SUMMIT_VIDEO_UPLOAD.sections.flatMap((s) => s.fields);
@@ -205,15 +294,18 @@ function AnswerList({ fields, answers }: { fields: readonly SponsorField[]; answ
 
 function SubmissionCard({
   sub,
+  tier,
   onPatch,
   saving,
 }: {
   sub: FullSubmission;
+  tier: TierSlug;
   onPatch: (id: string, patch: Patch) => Promise<boolean>;
   saving: boolean;
 }) {
   const def = getSponsorForm(sub.form);
   if (!def) return null;
+  const inTier = def.tiers.includes(tier);
   const isVideo = sub.form === "pre-summit-video";
   const title =
     sub.form === "digital-abstracts" && typeof sub.answers.abstractTitle === "string"
@@ -224,7 +316,15 @@ function SubmissionCard({
     <section className="sponsor-submission">
       <div className="sponsor-submission-head">
         <div>
-          <h4>{title}</h4>
+          <h4>
+            {title}
+            {!inTier && (
+              <>
+                {" "}
+                <span className="admin-badge sponsor-badge-muted">Not in {tierLabel(tier)} tier, kept</span>
+              </>
+            )}
+          </h4>
           <p className="admin-muted">
             Submitted {formatDate(sub.submittedAt)}
             {sub.updatedAt !== sub.submittedAt ? ` · last updated ${formatDate(sub.updatedAt)}` : ""}
@@ -394,7 +494,7 @@ function SponsorDetail({
         <p className="admin-muted">Nothing submitted yet.</p>
       ) : (
         sorted.map((sub) => (
-          <SubmissionCard key={sub._id} sub={sub} onPatch={patchSubmission} saving={savingSub === sub._id} />
+          <SubmissionCard key={sub._id} sub={sub} tier={sponsor.tier} onPatch={patchSubmission} saving={savingSub === sub._id} />
         ))
       )}
     </div>
@@ -459,6 +559,7 @@ function SponsorCard({
   saving: boolean;
 }) {
   const [copied, setCopied] = useState(false);
+  const [editingTier, setEditingTier] = useState(false);
   const statuses = statusesFor(sponsor);
 
   async function copyLink() {
@@ -493,11 +594,19 @@ function SponsorCard({
               </a>
             </>
           )}
+          <button type="button" className="admin-doc" aria-expanded={editingTier}
+            onClick={() => setEditingTier(!editingTier)}>
+            Edit tier
+          </button>
           <button type="button" className="admin-btn sponsor-toggle" aria-expanded={open} onClick={onToggle}>
             {open ? "Hide" : "Details"}
           </button>
         </div>
       </div>
+
+      {editingTier && (
+        <TierEditor sponsor={sponsor} onPatch={onPatch} saving={saving} onDone={() => setEditingTier(false)} />
+      )}
 
       <ul className="sponsor-statuses">
         {statuses.map((st) => (
@@ -509,7 +618,7 @@ function SponsorCard({
       </ul>
 
       <div className="sponsor-card-controls">
-        <GuestPassControl sponsor={sponsor} onPatch={onPatch} saving={saving} />
+        <GuestPassControl key={`${sponsor.tier}-${sponsor.guestPassesRemaining}`} sponsor={sponsor} onPatch={onPatch} saving={saving} />
         <div className="admin-card-actions">
           <button type="button" className="admin-action admin-action-pending" disabled={saving}
             onClick={() => onPatch(sponsor._id, { locked: !sponsor.locked })}>

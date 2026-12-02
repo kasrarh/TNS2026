@@ -11,8 +11,12 @@ const NOTES_MAX_CHARS = 5000;
 
 /**
  * Updates one sponsor. Admin only. Body may include any of:
- * companyName, contactName, contactEmail, notes, locked, active,
+ * companyName, contactName, contactEmail, tier, notes, locked, active,
  * guestPassesOpen, guestPassesRemaining (number or null), regenerateToken.
+ *
+ * Changing the tier never deletes submissions or answers: forms the new tier
+ * does not include are hidden from the sponsor but kept, and come back if the
+ * tier is changed back.
  */
 export async function PATCH(
   request: NextRequest,
@@ -59,9 +63,19 @@ export async function PATCH(
       if (typeof body[key] !== "boolean") return bad(`Invalid ${key}`);
       set[key] = body[key] as boolean;
     }
+    if (body.tier !== undefined && body.tier !== existing.tier) {
+      if (!isTierSlug(body.tier)) return bad("Choose a valid tier");
+      set.tier = body.tier;
+      // A guest-pass limit above the new tier's allowance is lowered to it.
+      const max = guestPassAllowance(body.tier);
+      if (existing.guestPassesRemaining !== null && existing.guestPassesRemaining > max) {
+        set.guestPassesRemaining = max;
+      }
+    }
     if (body.guestPassesRemaining !== undefined) {
       const value = body.guestPassesRemaining;
-      const max = isTierSlug(existing.tier) ? guestPassAllowance(existing.tier) : 0;
+      const tier = set.tier ?? existing.tier;
+      const max = isTierSlug(tier) ? guestPassAllowance(tier) : 0;
       if (value !== null && (!Number.isInteger(value) || (value as number) < 0 || (value as number) > max)) {
         return bad(`Guest passes remaining must be a whole number from 0 to ${max}`);
       }
@@ -80,9 +94,12 @@ export async function PATCH(
       return NextResponse.json({ error: "Sponsor not found" }, { status: 404 });
     }
 
-    // Submissions carry a copy of the company name.
+    // Submissions carry a copy of the company name and tier.
     if (set.companyName && set.companyName !== existing.companyName) {
       await submissions.updateMany({ sponsorId: _id }, { $set: { companyName: set.companyName } });
+    }
+    if (set.tier) {
+      await submissions.updateMany({ sponsorId: _id }, { $set: { tier: set.tier } });
     }
 
     return NextResponse.json({
