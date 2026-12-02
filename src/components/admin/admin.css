@@ -1064,3 +1064,11 @@
 .sponsor-toggle {
   min-height: 0;
 }
+
+.sponsor-tier-edit {
+  margin-top: 0.85rem;
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+}

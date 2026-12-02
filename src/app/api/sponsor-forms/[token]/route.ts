@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import {
   ABSTRACT_ALLOWANCE,
+  allFields,
   cleanSponsorAnswers,
+  isFieldVisible,
   collectFiles,
   getSponsorForm,
   validateSponsorAnswers,
@@ -110,6 +112,15 @@ export async function POST(
     }
 
     if (existing?._id) {
+      // Answers to questions this tier does not show (for example, saved under
+      // an earlier tier) are kept, so they return if the tier changes back.
+      const kept: typeof fields.answers = {};
+      for (const field of allFields(form)) {
+        if (!isFieldVisible(field, tier) && existing.answers[field.key] !== undefined) {
+          kept[field.key] = existing.answers[field.key] as (typeof kept)[string];
+        }
+      }
+      fields.answers = { ...kept, ...fields.answers };
       await submissions.updateOne({ _id: existing._id }, { $set: fields });
       return NextResponse.json({ success: true, submissionId: existing._id });
     }

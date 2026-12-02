@@ -201,11 +201,17 @@ export default function SponsorForm(props: SponsorFormProps) {
         start.contactEmail = sponsor.contactEmail;
       }
       // Previous answers win, but the company name always comes from the sponsor record.
-      return {
+      const merged: SponsorAnswers = {
         ...start,
         ...(props.initialAnswers as SponsorAnswers | undefined),
         ...(mode.kind === "form" ? { companyName: sponsor.companyName } : {}),
       };
+      // After a move to a lower tier, saved rows can exceed the new limit.
+      for (const field of def.sections.flatMap((s) => s.fields)) {
+        if (field.type !== "repeat" || !Array.isArray(merged[field.key])) continue;
+        merged[field.key] = (merged[field.key] as RepeatRow[]).slice(0, repeatCount(field, tier, overrides));
+      }
+      return merged;
     },
   });
 
