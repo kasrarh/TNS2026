@@ -16,11 +16,6 @@ function lowerFirst(label: string) {
 
 function allowanceText(field: RepeatFieldDef, max: number) {
   const noun = lowerFirst(field.itemLabel);
-  if (field.mode === "fixed") {
-    return max === 1
-      ? `Your tier includes one ${noun}.`
-      : `Your tier includes ${max} ${noun}s.`;
-  }
   return max === 1
     ? `Your tier includes one ${noun}.`
     : `Your tier includes up to ${max} ${noun}s.`;

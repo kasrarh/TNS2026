@@ -40,7 +40,7 @@ export default async function SponsorFormPage({ params }: Params) {
   if (sponsor.locked) readOnlyMessage = LOCKED_MESSAGE;
   else if (existing?.approval === "approved") {
     readOnlyMessage =
-      "The Chair has approved your abstract, so these details can no longer be changed. You can upload your video from your sponsor page. If you need to make a change, please contact the True North Spatial 2027 team.";
+      "Your abstract has been approved, so these details can no longer be changed. You can upload your video from your sponsor page. If you need to make a change, please contact the True North Spatial 2027 team.";
   } else if (existing?.approval === "declined") {
     readOnlyMessage =
       "This submission has been reviewed and closed. If you have any questions, please contact the True North Spatial 2027 team.";
