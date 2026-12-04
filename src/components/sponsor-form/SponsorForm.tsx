@@ -55,13 +55,15 @@ export interface SponsorFormProps {
   notice?: string;
 }
 
-function IntroBlocks({ blocks }: { blocks: IntroBlock[] }) {
+function IntroBlocks({ blocks, hideHeading }: { blocks: IntroBlock[]; hideHeading?: boolean }) {
   if (blocks.length === 0) return null;
   return (
     <section className={base.section}>
-      <div className={base.sectionHeader}>
-        <h2>Introduction</h2>
-      </div>
+      {!hideHeading && (
+        <div className={base.sectionHeader}>
+          <h2>Introduction</h2>
+        </div>
+      )}
       <div className={styles.prose}>
         {blocks.map((block, i) => {
           switch (block.kind) {
@@ -140,7 +142,16 @@ function ChoiceField(props: {
               onChange={() => props.onChange(o.value)}
               disabled={props.disabled}
             />
-            {compact ? o.label : <span className={styles.categoryTitle}>{o.label}</span>}
+            {compact ? (
+              o.label
+            ) : o.description ? (
+              <span>
+                <span className={styles.categoryTitle}>{o.label}</span>
+                <span className={styles.categoryDesc}>{o.description}</span>
+              </span>
+            ) : (
+              <span className={styles.categoryTitle}>{o.label}</span>
+            )}
           </label>
         ))}
       </div>
@@ -369,7 +380,7 @@ export default function SponsorForm(props: SponsorFormProps) {
               </div>
             )}
 
-            <IntroBlocks blocks={def.intro(tier, overrides)} />
+            <IntroBlocks blocks={def.intro(tier, overrides)} hideHeading={def.hideIntroHeading} />
 
             {mode.kind === "pre-summit-upload" && (
               <section className={base.section}>

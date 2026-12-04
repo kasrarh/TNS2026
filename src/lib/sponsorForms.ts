@@ -72,6 +72,8 @@ interface BaseField {
   tiers?: readonly TierSlug[];
   /** Half width; two half fields sit side by side. */
   half?: boolean;
+  /** Temporarily hidden from every tier. Saved answers are kept. */
+  hidden?: boolean;
 }
 
 export interface TextFieldDef extends BaseField {
@@ -91,7 +93,7 @@ export interface LongTextFieldDef extends BaseField {
 
 export interface ChoiceFieldDef extends BaseField {
   type: "choice";
-  options: readonly { value: string; label: string }[];
+  options: readonly { value: string; label: string; description?: string }[];
   /** "radio" (default) or a dropdown. */
   display?: "radio" | "select";
 }
@@ -175,6 +177,8 @@ export interface SponsorFormDef {
   /** Page heading. Receives the tier label, or null when the tier is not fixed. */
   title: (tier: string | null) => string;
   intro: (tier: TierSlug | null, overrides?: CountOverrides) => IntroBlock[];
+  /** Hides the "Introduction" heading above the intro blocks. */
+  hideIntroHeading?: boolean;
   sections: readonly SponsorSection[];
   submitLabel: string;
   /** Extra checks across fields. */
@@ -271,23 +275,23 @@ export const PRE_SUMMIT_ABSTRACT_MAX_WORDS = 150;
 const preSummitVideo: SponsorFormConfig = {
   slug: "pre-summit-video",
   name: "Pre-Summit Video",
-  summary: "Tell us about your video. The upload step opens once the Chair approves your abstract.",
+  summary: "Tell us about your video. The video upload button opens once your abstract is approved.",
   tiers: ALL_TIERS,
   title: () => `Pre-Summit Video for our Sponsors, ${EVENT}`,
   intro: () => [
-    // TODO: wording from "TNS2027 Sponsor Form Templates".
-    { kind: "placeholder" },
+    // TODO: wording from "TNS2027 Sponsor Form Templates". Placeholder hidden until the text arrives.
+    // { kind: "placeholder" },
     { kind: "p", text: "This form is the same for every sponsorship tier and has two steps." },
     {
       kind: "list",
       items: [
         "Step 1, this form: tell us about your video, including its format, title, abstract and speakers.",
-        "Step 2: once the Chair has approved your abstract, the upload step opens on your sponsor page, where you can upload the finished video.",
+        "Step 2: once your abstract has been approved, the upload step opens on your sponsor page, where you can upload the finished video.",
       ],
     },
     {
       kind: "p",
-      text: `The video is in English, delivered as an MP4 file in 16:9 widescreen format at 1920 × 1080 pixels. You are welcome to provide a French version as well. It will appear on the same ${EVENT} YouTube playlist as the English version.`,
+      text: `The video is in English, delivered as an MP4 file in 16:9 widescreen format at 1920 × 1080 pixels. You are welcome to provide a French version as well. It will appear on the same ${EVENT} YouTube playlist as the French version.`,
     },
   ],
   sections: [
@@ -301,10 +305,15 @@ const preSummitVideo: SponsorFormConfig = {
           label: "Video format",
           required: true,
           options: [
-            { value: "kawasaki", label: "Modified Kawasaki (5 minutes)" },
+            {
+              value: "kawasaki",
+              label: "Modified Kawasaki (10/5/30)",
+              description: `The original Kawasaki format is the 10/20/30 rule from Guy Kawasaki, a venture capitalist and former Apple evangelist: a pitch should have 10 slides, last 20 minutes and use no text smaller than 30 point. The idea is that a small number of slides and large text force the speaker to keep only the essential message. For ${EVENT} we use a modified version, 10/5/30: 10 slides, 5 minutes, and no text smaller than 30 point.`,
+            },
             {
               value: "pecha-kucha",
-              label: "20×20 Pecha Kucha (20 slides shown for 20 seconds each, 6 minutes 40 seconds in total)",
+              label: "Pecha Kucha (20×20)",
+              description: `Pecha Kucha, Japanese for "chit-chat", was created in Tokyo in 2003 by the architects Astrid Klein and Mark Dytham to keep presentations short. The talk has 20 slides, each shown for 20 seconds, and the slides advance automatically, so the speaker cannot stop or go back. The talk runs exactly 6 minutes and 40 seconds. Slides are mostly images with very little text.`,
             },
           ],
         },
@@ -316,7 +325,7 @@ const preSummitVideo: SponsorFormConfig = {
           required: true,
           maxWords: PRE_SUMMIT_ABSTRACT_MAX_WORDS,
           rows: 7,
-          hint: `Maximum ${PRE_SUMMIT_ABSTRACT_MAX_WORDS} words. The Chair reviews this abstract before the upload step opens.`,
+          hint: `Maximum ${PRE_SUMMIT_ABSTRACT_MAX_WORDS} words. The video upload button opens once your abstract is approved.`,
         },
       ],
     },
@@ -352,7 +361,7 @@ const preSummitVideo: SponsorFormConfig = {
   thankYou: {
     lead: "We have received your video details.",
     body: [
-      "The Chair will review your abstract. Once it is approved, the video upload step will open on this page.",
+      "We will review your abstract. Once it is approved, the video upload button will open on your sponsor page.",
     ],
   },
 };
@@ -468,12 +477,13 @@ const visibility: SponsorFormConfig = {
         {
           key: "logoPng",
           type: "file",
-          label: "Company logo: PNG file",
+          label: "Company logo: PNG file(s)",
           required: true,
           half: true,
           extensions: ["png"],
           maxSizeMb: 50,
-          hint: "High resolution, ideally with a transparent background.",
+          multiple: true,
+          hint: "High resolution, ideally with a transparent background. You can add more than one logo.",
         },
         {
           key: "description",
@@ -517,6 +527,7 @@ const visibility: SponsorFormConfig = {
           key: "brandVisuals",
           type: "file",
           label: "Brand visuals for LinkedIn posts",
+          hidden: true, // Hidden for now.
           tiers: ["panorama", "spatial", "connectome"],
           extensions: ["png", "jpg", "jpeg", "webp", "gif", "svg"],
           maxSizeMb: 50,
@@ -578,6 +589,7 @@ const visibility: SponsorFormConfig = {
           key: "badgeBranding",
           type: "choice",
           label: "Would you like to add Badge Branding?",
+          hidden: true, // Hidden for now, with its "Optional add-on" section.
           required: true,
           hint: BADGE_BRANDING_TEXT,
           options: [
@@ -593,7 +605,8 @@ const visibility: SponsorFormConfig = {
     lead: "We have received your visibility details.",
     body: [
       "Our team will be in touch if we need anything further.",
-      "If you selected Badge Branding, we will contact you to confirm availability.",
+      // Restore with the Badge Branding question:
+      // "If you selected Badge Branding, we will contact you to confirm availability.",
     ],
   },
 };
@@ -604,6 +617,8 @@ const visibility: SponsorFormConfig = {
 
 export const SPONSOR_ABSTRACT_MAX_WORDS = 250;
 
+const GUEST_PASS_NOTE = `Note: Guest passes are reserved for invited scientists and VIP guests, and are separate from standard delegate passes. All recipients are subject to pre-approval by the ${EVENT} organizing committee.`;
+
 export const ABSTRACT_ALLOWANCE = perTier([5, 3, 2, 1, 1]);
 
 const digitalAbstracts: SponsorFormConfig = {
@@ -613,11 +628,12 @@ const digitalAbstracts: SponsorFormConfig = {
   tiers: ALL_TIERS,
   multiple: true,
   title: (tier) => `Digital Abstracts for our ${tier} Sponsors, ${EVENT}`,
+  hideIntroHeading: true,
   intro: (tier) => {
     const n = tier ? ABSTRACT_ALLOWANCE[tier] : 0;
     return [
-      // TODO: wording from "TNS2027 Sponsor Form Templates".
-      { kind: "placeholder" },
+      // TODO: wording from "TNS2027 Sponsor Form Templates". Placeholder hidden until the text arrives.
+      // { kind: "placeholder" },
       ...(tier
         ? [
             {
@@ -641,6 +657,7 @@ const digitalAbstracts: SponsorFormConfig = {
           "Once your abstract is confirmed, the presenting author will receive a link to register.",
         ],
       },
+      { kind: "callout", text: GUEST_PASS_NOTE },
     ];
   },
   sections: [
@@ -731,9 +748,10 @@ const liveTalk: SponsorFormConfig = {
   summary: "Your talk title, abstract and speaker details.",
   tiers: ["panorama", "spatial"],
   title: (tier) => `Live Talk for our ${tier} Sponsors, ${EVENT}`,
+  hideIntroHeading: true,
   intro: (tier) => [
-    // TODO: wording from "TNS2027 Sponsor Form Templates".
-    { kind: "placeholder" },
+    // TODO: wording from "TNS2027 Sponsor Form Templates". Placeholder hidden until the text arrives.
+    // { kind: "placeholder" },
     ...(tier && TALK_MINUTES[tier]
       ? [
           {
@@ -793,7 +811,7 @@ const liveTalk: SponsorFormConfig = {
           label: "Which pass will the speaker use?",
           required: true,
           options: PASS_OPTIONS,
-          hint: "Choose a guest pass if the speaker is a guest you have invited. Guest speakers count toward your tier's guest passes.",
+          hint: "Choose a guest pass if the speaker is a guest you have invited. Guest speakers count toward your tier's guest passes. A Luma registration link will be sent to the speaker directly upon abstract approval and speaker review.",
         },
       ],
     },
@@ -843,8 +861,8 @@ const guestPasses: SponsorFormConfig = {
   opensLater: true,
   title: (tier) => `Guest Passes and VIP Dinner for our ${tier} Sponsors, ${EVENT}`,
   intro: (tier, overrides) => [
-    // TODO: wording from "TNS2027 Sponsor Form Templates".
-    { kind: "placeholder" },
+    // TODO: wording from "TNS2027 Sponsor Form Templates". Placeholder hidden until the text arrives.
+    // { kind: "placeholder" },
     ...(tier ? [{ kind: "callout" as const, text: guestAllowanceText(tier, overrides) }] : []),
     { kind: "heading", text: "Delegate passes" },
     {
@@ -986,8 +1004,7 @@ const coBrandedVideo: SponsorFormConfig = {
           required: true,
           extensions: VIDEO_EXTENSIONS,
           maxSizeMb: VIDEO_MAX_MB,
-          allowLink: true,
-          hint: `${VIDEO_SPEC} ${LINK_HINT}`,
+          hint: VIDEO_SPEC,
         },
       ],
     },
@@ -1044,6 +1061,7 @@ export function isFieldVisible(
   tier: TierSlug | null,
   overrides?: CountOverrides
 ) {
+  if (field.hidden) return false;
   if (field.tiers && (!tier || !field.tiers.includes(tier))) return false;
   if (field.type === "repeat") return repeatCount(field, tier, overrides) > 0;
   return true;

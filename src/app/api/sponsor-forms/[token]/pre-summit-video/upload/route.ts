@@ -29,7 +29,7 @@ export async function POST(
     const { submissions } = await sponsorCollections();
     const step1 = await submissions.findOne({ sponsorId: sponsor._id, form: "pre-summit-video" });
     if (!step1 || step1.approval !== "approved") {
-      return fail("The video upload opens once the Chair has approved your abstract.", 403);
+      return fail("The video upload opens once your abstract has been approved.", 403);
     }
 
     const body = (await request.json()) as Record<string, unknown>;
