@@ -122,7 +122,9 @@ export default function SpecialSponsorsSection() {
   const activeIndexRef = useRef(activeIndex);
 
   const count = specialSponsors.length;
-  const isCarousel = count >= CAROUSEL_MIN_SPONSORS;
+  // Carousel temporarily disabled: sponsors are always shown in the tiered stack.
+  // const isCarousel = count >= CAROUSEL_MIN_SPONSORS;
+  const isCarousel = false && count >= CAROUSEL_MIN_SPONSORS;
 
   useEffect(() => {
     activeIndexRef.current = activeIndex;
@@ -219,20 +221,30 @@ export default function SpecialSponsorsSection() {
           <h2 className="tx-dark">{specialSponsorsSectionContent.title}</h2>
         </div>
 
-        {!isCarousel ? (
-          <div className="special-sponsors-stack">
-            {specialSponsors.map((sponsor, index) => (
-              <div
-                key={sponsor.id}
-                className="special-sponsors-stack-row"
-                data-tier={sponsor.tier}
-                style={{ animationDelay: `${index * 0.15}s` }}
-              >
-                <SponsorCard sponsor={sponsor} />
+        <div className="special-sponsors-stack">
+          {sponsorTierOrder.map((tierId, tierIndex) => {
+            const tierSponsors = specialSponsors.filter((s) => s.tier === tierId);
+            if (tierSponsors.length === 0) return null;
+
+            return (
+              <div key={tierId} className="special-sponsors-tier-group">
+                {tierSponsors.map((sponsor, index) => (
+                  <div
+                    key={sponsor.id}
+                    className="special-sponsors-stack-row"
+                    data-tier={sponsor.tier}
+                    style={{ animationDelay: `${(tierIndex + index) * 0.15}s` }}
+                  >
+                    <SponsorCard sponsor={sponsor} />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        ) : (
+            );
+          })}
+        </div>
+
+        {/* Carousel temporarily disabled. Restore by uncommenting and
+            re-enabling isCarousel above.
         <>
         <div
           className={`special-sponsors-carousel${isDragging ? " is-dragging" : ""}`}
@@ -339,7 +351,7 @@ export default function SpecialSponsorsSection() {
           })}
         </div>
         </>
-        )}
+        */}
 
         <div className="special-sponsors-cta">
           <a className="btn btn-primary" href="/sponsorship">

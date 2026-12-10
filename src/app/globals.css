@@ -4106,23 +4106,48 @@ iframe {
 	gap: 32px;
 }
 
-.special-sponsors-stack-row {
+/* One row per tier; sponsors of the same tier sit side by side.
+   Card widths keep the tier ratio (lower tiers = 86% of top tiers) and are
+   sized so two lower-tier cards fit on one row. */
+.special-sponsors-tier-group {
+	--tier-gap: 32px;
+	--lower-tier-card: calc((100% - var(--tier-gap)) / 2);
+	--top-tier-card: calc(var(--lower-tier-card) / 0.86);
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: stretch;
+	gap: var(--tier-gap);
 	width: 100%;
-	max-width: 1000px;
+}
+
+.special-sponsors-stack-row {
+	display: flex;
+	width: var(--top-tier-card);
 	animation: specialSponsorRise 0.7s ease both;
 }
 
 .special-sponsors-stack-row[data-tier="cellular"],
 .special-sponsors-stack-row[data-tier="organelle"] {
-	max-width: 860px;
+	width: var(--lower-tier-card);
 }
 
 .special-sponsors-stack .special-sponsor-spotlight {
 	position: relative;
 	overflow: hidden;
-	grid-template-columns: minmax(220px, 300px) 1fr;
-	padding: 44px 40px 40px;
+	width: 100%;
+	grid-template-columns: minmax(150px, 38%) 1fr;
+	gap: 28px;
+	padding: 38px 30px 32px;
 	transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.special-sponsors-stack .special-sponsor-copy h3 {
+	font-size: 1.55rem;
+}
+
+.special-sponsors-stack .special-sponsor-description {
+	font-size: 0.96rem;
 }
 
 .special-sponsors-stack .special-sponsor-spotlight::before {
@@ -4158,8 +4183,16 @@ iframe {
 
 .special-sponsors-stack-row[data-tier="cellular"] .special-sponsor-spotlight,
 .special-sponsors-stack-row[data-tier="organelle"] .special-sponsor-spotlight {
-	grid-template-columns: minmax(160px, 210px) 1fr;
-	padding: 34px 36px 32px;
+	grid-template-columns: minmax(130px, 34%) 1fr;
+	padding: 32px 26px 28px;
+}
+
+/* Tablet / mobile: each card on its own row, tier ratio kept */
+@media (max-width: 991px) {
+	.special-sponsors-tier-group {
+		--top-tier-card: 100%;
+		--lower-tier-card: 86%;
+	}
 }
 
 .special-sponsors-stack-row[data-tier="cellular"] .special-sponsor-logo-panel,
@@ -4274,6 +4307,10 @@ iframe {
 
 	.special-sponsors-stack .special-sponsor-logo-panel {
 		min-height: 170px;
+	}
+
+	.special-sponsors-tier-group {
+		--lower-tier-card: 100%;
 	}
 
 	.special-sponsors-stack-row[data-tier="cellular"] .special-sponsor-spotlight,
