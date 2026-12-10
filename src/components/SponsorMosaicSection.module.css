@@ -1,0 +1,808 @@
+.section {
+  background: linear-gradient(180deg, #061c25 0%, #082733 38%, #0a2f3d 100%);
+  color: var(--text-light);
+  padding: 56px 0 72px;
+  min-height: calc(100vh - 72px);
+}
+
+.header {
+  max-width: 1120px;
+  margin: 0 auto 28px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(189, 227, 242, 0.1);
+  border: 1px solid rgba(189, 227, 242, 0.25);
+  color: var(--secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.title {
+  margin: 0 0 10px;
+  color: #ffffff;
+  font-family: "FinalSix", Georgia, "Times New Roman", serif;
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+}
+
+.subtitle {
+  margin: 0 auto;
+  max-width: 680px;
+  color: rgba(238, 240, 243, 0.78);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+/* Controls bar (presets + tier legend) */
+.controlsWrap {
+  max-width: 1360px;
+  margin: 0 auto 22px;
+  padding: 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.presetGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.controlLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(189, 227, 242, 0.7);
+  margin-right: 4px;
+}
+
+.presetBtn {
+  appearance: none;
+  border: 1px solid rgba(189, 227, 242, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(238, 240, 243, 0.88);
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.presetBtn:hover {
+  background: rgba(65, 147, 166, 0.22);
+  border-color: rgba(189, 227, 242, 0.45);
+}
+
+.presetBtnActive {
+  background: var(--brand-2);
+  border-color: var(--brand-2);
+  color: #ffffff;
+}
+
+.presetBtnActive:hover {
+  background: var(--brand-2);
+  border-color: var(--brand-2);
+}
+
+.legendGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.legendBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(238, 240, 243, 0.86);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.legendBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.legendBtnActive {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.legendDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legendCount {
+  opacity: 0.65;
+  font-size: 0.74rem;
+}
+
+/* Full-width rectangular mosaic container */
+.mosaicOuter {
+  width: 100%;
+  padding: 0 12px;
+}
+
+.mosaicFrame {
+  position: relative;
+  width: 100%;
+  background: #04131a;
+  border: 1px solid rgba(189, 227, 242, 0.2);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+}
+
+/* Individual treemap slot */
+.tileSlot {
+  position: absolute;
+  padding: 4px;
+  transition:
+    left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+}
+
+.tileSlotDimmed {
+  opacity: 0.28;
+}
+
+/* Clickable sponsor card */
+.tileCard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 16px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(155deg, #ffffff 0%, #f4f8fa 100%);
+  color: var(--primary);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease,
+    background 0.22s ease;
+}
+
+.tileCard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--tier-accent, var(--brand));
+  transition: height 0.2s ease;
+}
+
+.tileCard:hover,
+.tileCard:focus-visible {
+  transform: scale(1.012);
+  z-index: 4;
+  border-color: var(--tier-accent, var(--brand));
+  box-shadow: 0 14px 32px rgba(4, 19, 26, 0.32);
+  outline: none;
+}
+
+.tileCard:focus-visible {
+  box-shadow: 0 0 0 3px var(--secondary), 0 14px 32px rgba(4, 19, 26, 0.32);
+}
+
+.tileCard:hover::before {
+  height: 6px;
+}
+
+/* Tier-specific visual hierarchy */
+.tierVertex,
+.tierPanorama {
+  --tier-accent: #d0ae80;
+  background:
+    radial-gradient(circle at 14% 16%, rgba(208, 174, 128, 0.24), transparent 55%),
+    radial-gradient(circle at 88% 88%, rgba(219, 114, 7, 0.12), transparent 50%),
+    linear-gradient(155deg, #ffffff 0%, #fbf7f1 100%);
+  padding: 24px 22px;
+  gap: 12px;
+}
+
+.tierVertex::before,
+.tierPanorama::before {
+  height: 6px;
+  background: linear-gradient(90deg, #d0ae80 0%, #db7207 55%, #d0ae80 100%);
+}
+
+.tierSpatial {
+  --tier-accent: #db7207;
+  background:
+    radial-gradient(circle at 12% 14%, rgba(219, 114, 7, 0.12), transparent 52%),
+    linear-gradient(155deg, #ffffff 0%, #f8fafb 100%);
+  padding: 20px 18px;
+  gap: 10px;
+}
+
+.tierSpatial::before {
+  height: 5px;
+  background: linear-gradient(90deg, #db7207 0%, #4193a6 100%);
+}
+
+.tierConnectome {
+  --tier-accent: #4193a6;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(65, 147, 166, 0.13), transparent 52%),
+    linear-gradient(155deg, #ffffff 0%, #f3f8fa 100%);
+  padding: 16px 14px;
+}
+
+.tierCellular {
+  --tier-accent: #5baec2;
+  background: linear-gradient(155deg, #ffffff 0%, #f2f7f9 100%);
+  padding: 12px 10px;
+  gap: 6px;
+}
+
+.tierOrganelle {
+  --tier-accent: #7fa8b8;
+  background: linear-gradient(155deg, #f9fbfc 0%, #edf3f6 100%);
+  padding: 10px 8px;
+  gap: 4px;
+}
+
+.tierOrganelle::before {
+  height: 3px;
+}
+
+/* Tier pill inside tile */
+.tileTierPill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(8, 39, 51, 0.07);
+  color: var(--primary);
+  pointer-events: none;
+}
+
+.tierPanorama .tileTierPill,
+.tierVertex .tileTierPill {
+  background: rgba(208, 174, 128, 0.24);
+  color: #7a5219;
+}
+
+.tierSpatial .tileTierPill {
+  background: rgba(219, 114, 7, 0.13);
+  color: #a65200;
+}
+
+.tierConnectome .tileTierPill {
+  background: rgba(65, 147, 166, 0.15);
+  color: #1f6474;
+}
+
+.tierCellular .tileTierPill {
+  font-size: 0.6rem;
+  padding: 2px 7px;
+  top: 9px;
+  left: 9px;
+}
+
+.tierOrganelle .tileTierPill {
+  position: static;
+  font-size: 0.58rem;
+  padding: 2px 7px;
+  opacity: 0.78;
+}
+
+/* Hover cue */
+.tileActionHint {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--brand);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.tileCard:hover .tileActionHint,
+.tileCard:focus-visible .tileActionHint {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Logo & monogram inside tiles */
+.tileLogoImg {
+  max-width: 72%;
+  max-height: 44%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  flex-shrink: 0;
+}
+
+.tierCellular .tileLogoImg {
+  max-width: 68%;
+  max-height: 38%;
+}
+
+.tileMonogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--brand) 100%);
+  color: #ffffff;
+  font-family: "FinalSix", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(8, 39, 51, 0.16);
+}
+
+.tierVertex .tileMonogram,
+.tierPanorama .tileMonogram {
+  width: 74px;
+  height: 74px;
+  font-size: 1.55rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #082733 0%, #8c5a18 60%, #d0ae80 100%);
+}
+
+.tierSpatial .tileMonogram {
+  width: 58px;
+  height: 58px;
+  font-size: 1.25rem;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #082733 0%, #db7207 100%);
+}
+
+.tierConnectome .tileMonogram {
+  width: 46px;
+  height: 46px;
+  font-size: 1rem;
+  border-radius: 12px;
+}
+
+.tierCellular .tileMonogram {
+  width: 34px;
+  height: 34px;
+  font-size: 0.78rem;
+  border-radius: 9px;
+}
+
+.tileName {
+  margin: 0;
+  color: var(--primary);
+  font-family: "FinalSix", Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tierVertex .tileName,
+.tierPanorama .tileName {
+  font-size: clamp(1.15rem, 1.8vw, 1.65rem);
+}
+
+.tierSpatial .tileName {
+  font-size: clamp(1rem, 1.35vw, 1.32rem);
+}
+
+.tierConnectome .tileName {
+  font-size: clamp(0.9rem, 1.1vw, 1.08rem);
+}
+
+.tierCellular .tileName {
+  font-size: clamp(0.78rem, 0.92vw, 0.92rem);
+}
+
+.tierOrganelle .tileName {
+  font-size: clamp(0.74rem, 0.85vw, 0.86rem);
+  font-weight: 600;
+}
+
+.tileTagline {
+  margin: 0;
+  max-width: 90%;
+  color: #4a5568;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* CTA below mosaic */
+.footerCta {
+  max-width: 1120px;
+  margin: 34px auto 0;
+  padding: 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.footerNote {
+  margin: 0;
+  color: rgba(238, 240, 243, 0.72);
+  font-size: 0.9rem;
+}
+
+.footerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Modal */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(4, 15, 22, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+
+.modalCard {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: var(--primary);
+  border-radius: 18px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+  animation: modalRise 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modalTopBar {
+  height: 6px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--brand) 0%, var(--secondary) 55%, var(--brand-2) 100%);
+}
+
+.modalBody {
+  padding: 28px 30px 26px;
+}
+
+.modalClose {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #dde5ea;
+  background: #f5f8fa;
+  color: var(--primary);
+  font-size: 1rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.modalClose:hover {
+  background: #e5eef3;
+  transform: scale(1.05);
+}
+
+.modalHeader {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 22px;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-right: 34px;
+}
+
+.modalLogoBox {
+  width: 128px;
+  height: 112px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #f6f9fb 0%, #ebf1f5 100%);
+  border: 1px solid #e1e8ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.modalLogoImg {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.modalMonogram {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--brand) 100%);
+  color: #ffffff;
+  font-family: "FinalSix", sans-serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modalBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.modalTierPill {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(65, 147, 166, 0.14);
+  color: #1c5f6e;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.modalPlaceholderPill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(219, 114, 7, 0.12);
+  color: #9e5000;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.modalName {
+  margin: 0 0 6px;
+  font-family: "FinalSix", Georgia, "Times New Roman", serif;
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: var(--primary);
+  line-height: 1.2;
+}
+
+.modalMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #546473;
+  font-size: 0.86rem;
+}
+
+.modalMetaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.modalTagline {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--brand);
+  background: #f5f9fb;
+  border-radius: 0 10px 10px 0;
+  color: #364754;
+  font-style: italic;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.modalDescription {
+  margin: 0 0 14px;
+  color: #2c3944;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.modalAuthor {
+  margin: 0 0 22px;
+  color: #526270;
+  font-size: 0.9rem;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.modalAuthor strong {
+  color: var(--primary);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.modalFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid #e6edf2;
+}
+
+.modalNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modalNavBtn {
+  appearance: none;
+  border: 1px solid #d5e0e7;
+  background: #f7fafc;
+  color: var(--primary);
+  padding: 8px 13px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.modalNavBtn:hover {
+  background: #eaf2f6;
+  border-color: var(--brand);
+}
+
+.modalCounter {
+  font-size: 0.8rem;
+  color: #64748b;
+  padding: 0 4px;
+}
+
+@keyframes modalRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Mobile fallback: responsive Bento grid so every tile stays easy to read & tap */
+@media (max-width: 767px) {
+  .section {
+    padding: 36px 0 56px;
+  }
+
+  .controlsWrap {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mosaicFrame {
+    height: auto !important;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .tileSlot {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0;
+  }
+
+  .mobileSpan2 {
+    grid-column: span 2;
+  }
+
+  .tierVertex,
+  .tierPanorama {
+    min-height: 210px;
+  }
+
+  .tierSpatial {
+    min-height: 175px;
+  }
+
+  .tierConnectome {
+    min-height: 150px;
+  }
+
+  .tierCellular {
+    min-height: 126px;
+  }
+
+  .tierOrganelle {
+    min-height: 92px;
+  }
+
+  .modalHeader {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding-right: 0;
+  }
+
+  .modalLogoBox {
+    width: 100%;
+    height: 96px;
+  }
+
+  .modalBody {
+    padding: 22px 20px 20px;
+  }
+}

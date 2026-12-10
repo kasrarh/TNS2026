@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
+import { destroyAdminSession } from '@/lib/auth/adminSession';
 
 export async function POST() {
-  const cookieStore = await cookies();
-  cookieStore.delete('admin-session');
+  try {
+    await destroyAdminSession();
+  } catch (error) {
+    console.error('Error during admin logout:', error);
+  }
   return NextResponse.json({ success: true });
 }

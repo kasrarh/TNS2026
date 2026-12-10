@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
+import { requireAdmin } from "@/lib/auth/adminSession";
 import clientPromise from "@/lib/mongodb";
 
 export async function GET() {
   try {
-    const cookieStore = await cookies();
-    const adminSession = cookieStore.get("admin-session");
-    if (!adminSession) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const denied = await requireAdmin();
+    if (denied) return denied;
 
     const client = await clientPromise;
     const db = client.db("conference");

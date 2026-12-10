@@ -74,5 +74,19 @@ export const specialSponsors: SpecialSponsor[] = [
     },
     website: "https://mantalys.fr/",
   },
+  {
+    id: "ariadne",
+    name: "ariadne.ai",
+    logo: "/sponsors2027/Logo_Ariadne.svg",
+    tier: "cellular",
+    tagline: "The reliable, self-sufficient partner who provides trust and stability.",
+    description:
+      "Our roots are in connectomics and large-scale electron microscopy, and our goal hasn’t changed: analysis that is accurate, reproducible and trusted by scientists. Whether a scientist or an AI operates the software, SPATIAL 2, our cloud platform for spatial proteomics, transcriptomics and 3D multi-omics, keeps every analysis reproducible and auditable, so researchers can spend their time on biology instead of building pipelines. We build SPATIAL 2 together with the research community, and True North Spatial is where that community comes together.",
+    descriptionAuthor: {
+      name: "Lucas Schuetz",
+      title: "Chief Commercial Officer",
+    },
+    website: "https://ariadne.ai",
+  },
 ];
 

@@ -285,6 +285,353 @@ export const ES_DECLARATIONS: readonly Declaration[] = [
   },
 ];
 
+// ---------------------------------------------------------------------------
+// Emerging Scientists sections E, F and G (interests, networking, goals).
+// Questions and options are verbatim from the ES call document. Choosing
+// "Other" opens a short "please specify" answer.
+// ---------------------------------------------------------------------------
+
+export const ES_OTHER = "Other";
+export const ES_OTHER_LABEL = "Other (please specify)";
+export const ES_SHORT_ANSWER_MAX_CHARS = 1000;
+export const ES_OTHER_MAX_CHARS = 300;
+
+export type EsQuestion =
+  | {
+      key: string;
+      label: string;
+      /** "multi" = select all that apply; "single" = one answer. */
+      type: "multi" | "single";
+      required: boolean;
+      options: readonly string[];
+      hint?: string;
+    }
+  | { key: string; label: string; type: "text"; required: boolean; hint?: string };
+
+export interface EsQuestionSection {
+  letter: string;
+  title: string;
+  questions: readonly EsQuestion[];
+}
+
+export const ES_QUESTION_SECTIONS: readonly EsQuestionSection[] = [
+  {
+    letter: "E",
+    title: "Your interests and development goals",
+    questions: [
+      {
+        key: "commsToImprove",
+        label: "What aspects of research communication would you most like to improve?",
+        type: "multi",
+        required: true,
+        options: [
+          "Explaining complex research in simple language",
+          "Delivering a concise research pitch (1–3 minutes)",
+          "Public speaking and presentation confidence",
+          "Storytelling and engaging an audience",
+          "Communicating with non-academic audiences",
+          "Communicating research to industry",
+          "Adapting messages to different stakeholders",
+          "Answering challenging questions",
+          "Networking and introducing myself professionally",
+          ES_OTHER,
+        ],
+      },
+      {
+        key: "commsChallenge",
+        label: "What do you find most challenging when communicating your research?",
+        type: "text",
+        required: true,
+      },
+      {
+        key: "confidenceSituations",
+        label:
+          "In which situations would you most like to feel more confident communicating your research?",
+        type: "multi",
+        required: false,
+        options: [
+          "Academic conferences",
+          "Poster presentations",
+          "Networking events",
+          "Meetings with potential supervisors or collaborators",
+          "Industry meetings",
+          "Grant or funding presentations",
+          "Interviews and career opportunities",
+          "Public engagement and patient/community interactions",
+          ES_OTHER,
+        ],
+      },
+      {
+        key: "audiences",
+        label:
+          "Which audiences would you most like to learn how to communicate with more effectively?",
+        type: "multi",
+        required: true,
+        options: [
+          "Academic researchers/PIs",
+          "Industry representatives",
+          "Senior leadership/executives",
+          "Potential collaborators",
+          "Patients and community members",
+          "General public",
+          "Funders and grant committees",
+          "Employers/recruiters",
+          ES_OTHER,
+        ],
+      },
+      {
+        key: "workshopTakeaway",
+        label: "What would you most like to take away from the pitch workshop?",
+        type: "text",
+        required: false,
+        hint: "For example, a stronger 1-minute pitch, improved confidence, better storytelling or strategies for communicating with industry.",
+      },
+      {
+        key: "priorTraining",
+        label:
+          "Have you previously received formal training in public speaking, research communication or pitching?",
+        type: "single",
+        required: false,
+        options: [
+          "Yes, through Toastmasters",
+          "Yes, through another programme/workshop",
+          "Yes, through my academic institution",
+          "No formal training",
+          ES_OTHER,
+        ],
+      },
+      {
+        key: "feedbackTypes",
+        label: "What type of feedback would be most helpful to you when practising your pitch?",
+        type: "multi",
+        required: false,
+        options: [
+          "Clarity and structure",
+          "Confidence and body language",
+          "Voice, pace and delivery",
+          "Storytelling and audience engagement",
+          "Use of plain language and avoiding jargon",
+          "Tailoring the message to different audiences",
+          "Handling questions",
+          "Overall presentation feedback",
+        ],
+      },
+    ],
+  },
+  {
+    letter: "F",
+    title: "Networking interests and opportunities",
+    questions: [
+      {
+        key: "sectors",
+        label:
+          "Which sectors or professional communities would you most like to connect with during the summit?",
+        type: "multi",
+        required: true,
+        options: [
+          "Academic researchers and faculty",
+          "Biotechnology and life sciences industry",
+          "Pharmaceutical companies",
+          "Diagnostics and biotechnology startups",
+          "Research institutes and hospitals",
+          "Core facilities and technology providers",
+          "Investors and entrepreneurs",
+          "Government and funding agencies",
+          "Science communication and public engagement",
+          ES_OTHER,
+        ],
+      },
+      {
+        key: "expertiseSought",
+        label: "What types of professionals or expertise are you hoping to connect with?",
+        type: "text",
+        required: false,
+        hint: "For example, PIs working in your research area, industry scientists, biotech founders, commercialization experts, potential collaborators or mentors.",
+      },
+      {
+        key: "networkingGains",
+        label: "What would you most like to gain from networking at the summit?",
+        type: "multi",
+        required: false,
+        options: [
+          "Potential research collaborations",
+          "Career advice and mentorship",
+          "Industry connections",
+          "Job or internship opportunities",
+          "Commercialization and entrepreneurship advice",
+          "Funding and grant opportunities",
+          "Technical expertise or access to specialized platforms",
+          "Potential supervisors or postdoctoral opportunities",
+          "General professional connections",
+        ],
+      },
+      {
+        key: "learningInterests",
+        label:
+          "Are there particular research areas, technologies or expertise you are interested in learning more about?",
+        type: "text",
+        required: false,
+      },
+      {
+        key: "discussionTopic",
+        label:
+          "What is one question or topic you would particularly like to discuss with an invited scientist, industry leader or partner?",
+        type: "text",
+        required: false,
+        hint: "Helps organizers facilitate meaningful conversations during the pitch lunch.",
+      },
+      {
+        key: "followUpConnections",
+        label:
+          "Would you be interested in being connected with potential mentors, collaborators or industry contacts following the summit?",
+        type: "single",
+        required: false,
+        options: ["Yes", "No", "Maybe, depending on the opportunity"],
+      },
+    ],
+  },
+  {
+    letter: "G",
+    title:
+      "Your goals for “The Emergence Experience: An experiential program for emerging scientists”",
+    questions: [
+      {
+        key: "programGoals",
+        label: "What are your main goals for participating in the Emerging Scientists programme?",
+        type: "multi",
+        required: true,
+        options: [
+          "Improve research communication",
+          "Increase professional visibility",
+          "Build confidence in public speaking",
+          "Expand my professional network",
+          "Explore career opportunities outside academia",
+          "Find research collaborators",
+          "Learn about industry applications of my research",
+          "Receive feedback from experienced scientists and professionals",
+          ES_OTHER,
+        ],
+      },
+      {
+        key: "valuableExperience",
+        label: "What would make the Emerging Scientists experience particularly valuable for you?",
+        type: "text",
+        required: false,
+      },
+      {
+        key: "notesForOrganizers",
+        label:
+          "Is there anything specific you would like the workshop facilitators or summit organizers to know to help you get the most out of the programme?",
+        type: "text",
+        required: false,
+      },
+    ],
+  },
+];
+
+export const ES_QUESTIONS: readonly EsQuestion[] = ES_QUESTION_SECTIONS.flatMap(
+  (s) => s.questions
+);
+
+/** Answers keyed by question key: a string (text, single) or a list (multi). */
+export type EsAnswers = Record<string, string | string[]>;
+/** "Please specify" text for questions where "Other" was chosen. */
+export type EsOtherAnswers = Record<string, string>;
+
+export const emptyEsAnswers = (): EsAnswers =>
+  Object.fromEntries(ES_QUESTIONS.map((q) => [q.key, q.type === "multi" ? [] : ""]));
+
+export function esChoseOther(q: EsQuestion, value: string | string[] | undefined) {
+  if (q.type === "text") return false;
+  return Array.isArray(value) ? value.includes(ES_OTHER) : value === ES_OTHER;
+}
+
+function validateEsAnswers(
+  answers: EsAnswers,
+  other: EsOtherAnswers,
+  errors: FieldErrors
+) {
+  for (const q of ES_QUESTIONS) {
+    const value = answers[q.key];
+    const path = `experience.${q.key}`;
+
+    if (q.type === "text") {
+      const v = str(value);
+      if (q.required && !v) errors[path] = "Required.";
+      else if (v.length > ES_SHORT_ANSWER_MAX_CHARS) {
+        errors[path] = `Keep this to ${ES_SHORT_ANSWER_MAX_CHARS} characters or fewer.`;
+      }
+      continue;
+    }
+
+    const chosen = Array.isArray(value) ? value : str(value) ? [str(value)] : [];
+    if (chosen.some((v) => !q.options.includes(v))) {
+      errors[path] = "Choose from the listed options.";
+    } else if (q.required && chosen.length === 0) {
+      errors[path] = q.type === "multi" ? "Select at least one option." : "Choose an option.";
+    } else if (esChoseOther(q, value)) {
+      const o = str(other[q.key]);
+      if (!o) errors[`experienceOther.${q.key}`] = "Please specify.";
+      else if (o.length > ES_OTHER_MAX_CHARS) {
+        errors[`experienceOther.${q.key}`] = `Keep this to ${ES_OTHER_MAX_CHARS} characters or fewer.`;
+      }
+    }
+  }
+}
+
+function toEsAnswers(body: Record<string, unknown>) {
+  const rawAnswers = (body.experience ?? {}) as Record<string, unknown>;
+  const rawOther = (body.experienceOther ?? {}) as Record<string, unknown>;
+  const experience: EsAnswers = {};
+  const experienceOther: EsOtherAnswers = {};
+  for (const q of ES_QUESTIONS) {
+    const v = rawAnswers[q.key];
+    experience[q.key] =
+      q.type === "multi"
+        ? Array.isArray(v)
+          ? Array.from(new Set(v.map(str).filter(Boolean)))
+          : []
+        : str(v);
+    if (q.type !== "text") experienceOther[q.key] = str(rawOther[q.key]);
+  }
+  return { experience, experienceOther };
+}
+
+/** How one answer is stored: the answer plus any "Other" text. */
+export interface EsStoredAnswer {
+  answer: string | string[];
+  other: string | null;
+}
+
+/** The answers as stored in the database (only "Other" text that applies). */
+export function toStoredEsAnswers(
+  answers: EsAnswers,
+  other: EsOtherAnswers
+): Record<string, EsStoredAnswer> {
+  return Object.fromEntries(
+    ES_QUESTIONS.map((q) => [
+      q.key,
+      {
+        answer: answers[q.key] ?? (q.type === "multi" ? [] : ""),
+        other: esChoseOther(q, answers[q.key]) ? str(other[q.key]) || null : null,
+      },
+    ])
+  );
+}
+
+/** Plain-text version of a stored answer, for the admin view and CSV. */
+export function esAnswerText(q: EsQuestion, stored: EsStoredAnswer | undefined, sep = "; ") {
+  if (!stored) return "";
+  const list = Array.isArray(stored.answer)
+    ? stored.answer
+    : stored.answer
+      ? [stored.answer]
+      : [];
+  return list
+    .map((v) => (v === ES_OTHER && stored.other ? `Other: ${stored.other}` : v))
+    .join(sep);
+}
+
 export function getCategoryGroup(category: string): EsCategoryGroup | null {
   return ES_CATEGORIES.find((c) => c.value === category)?.group ?? null;
 }
@@ -339,6 +686,10 @@ export interface EmergingAbstractInput extends CommonAbstractInput {
   emergencyRelationship: string;
   emergencyPhone: string;
   guardianConsentAcknowledged: boolean;
+
+  /** Sections E, F and G. */
+  experience: EsAnswers;
+  experienceOther: EsOtherAnswers;
 }
 
 export const emptyEmergingInput = (): EmergingAbstractInput => ({
@@ -357,6 +708,8 @@ export const emptyEmergingInput = (): EmergingAbstractInput => ({
   emergencyRelationship: "",
   emergencyPhone: "",
   guardianConsentAcknowledged: false,
+  experience: emptyEsAnswers(),
+  experienceOther: {},
 });
 
 /** Returns a map of field name to message; empty means valid. */
@@ -419,6 +772,9 @@ export function validateEmergingAbstract(
     }
   }
 
+  // Sections E, F and G
+  validateEsAnswers(input.experience, input.experienceOther, errors);
+
   return errors;
 }
 
@@ -442,6 +798,7 @@ export function toEmergingAbstractInput(
     emergencyRelationship: str(body.emergencyRelationship),
     emergencyPhone: str(body.emergencyPhone),
     guardianConsentAcknowledged: body.guardianConsentAcknowledged === true,
+    ...toEsAnswers(body),
   };
 }
 
@@ -498,14 +855,55 @@ export const ECS_SECTORS = [
   "Other",
 ] as const;
 
-export const ECS_LOOKING_FOR = [
-  "Collaborators",
-  "Industry partners",
-  "Funding",
-  "Career opportunities",
-  "Technology",
-  "Other",
+// ECS pitch lunch matching questions. Wording is verbatim from
+// "ECS_Abstract_Form_Feedback.docx" (Chaitra Sarathy).
+
+export const ECS_MATCHING_INTRO =
+  "If you are selected, your answers will help us match you with invited guests whose expertise may be relevant to your goals. Matches will also depend on guest availability.";
+
+export const ECS_OTHER = "Other";
+export const ECS_NONE = "None";
+
+export const ECS_GOALS = [
+  "Develop my research or project",
+  "Find collaborators",
+  "Find funding",
+  "Advance my career",
+  "Build an industry partnership",
+  "Turn an idea into a product, service or venture",
+  "Access tools, services or infrastructure",
+  "Share my work and build connections",
 ] as const;
+
+export const ECS_EXPERTISE = [
+  "Research or clinical expertise related to my project",
+  "Research methods, technology or data",
+  "Grant funding or research funding strategy",
+  "Investment or venture financing",
+  "Career development, mentorship or hiring",
+  "Industry research and development or partnerships",
+  "Entrepreneurship, starting a company or growing a venture",
+  "Commercialization, intellectual property or technology transfer",
+  "Tools, research infrastructure or services",
+  "Communication, pitching or knowledge translation",
+] as const;
+
+export const ECS_ADDITIONAL_GOALS_MAX = 2;
+export const ECS_EXPERTISE_MAX = 3;
+export const ECS_GUEST_QUESTION_SUGGESTED_WORDS = 75;
+export const ECS_SHORT_ANSWER_MAX_CHARS = 1000;
+export const ECS_OTHER_MAX_CHARS = 300;
+
+/** Labels for the matching questions, shared by the form and the admin. */
+export const ECS_MATCHING_LABELS = {
+  primaryGoal:
+    "What would you most like to move forward through conversations at the ECS Pitch Lunch?",
+  additionalGoals: "Are there other goals you would like us to consider when matching you?",
+  expertise: "What kind of expertise would you most like to connect with?",
+  guestQuestion: "What would you like to discuss or ask a guest during the pitch lunch?",
+  accessibilityNotes:
+    "Is there anything else we should know to make your conversations useful or accessible?",
+} as const;
 
 export const ECS_DECLARATIONS: readonly Declaration[] = [
   {
@@ -516,9 +914,13 @@ export const ECS_DECLARATIONS: readonly Declaration[] = [
   {
     key: "attendance",
     label:
-      "I will attend TNS2027 in person and submit my 5-slide pitch deck by the deadline and pitch at the session if selected.",
+      "If selected and registered, I will attend TNS 2027 in person, submit my 5-slide pitch deck by the deadline and pitch at the session.",
   },
-  SHARED_DECLARATIONS.sharing,
+  {
+    key: "sharing",
+    label:
+      "I consent to my abstract and 5-slide digital pitch deck being shared on the TNS website, in Panoramics email updates and on social media.",
+  },
   SHARED_DECLARATIONS.media,
   {
     key: "organizationPermission",
@@ -536,8 +938,15 @@ export interface EarlyCareerAbstractInput extends CommonAbstractInput {
   researchStartYear: string;
   firstAppointmentYear: string;
   careerBreaks: string;
-  lookingFor: string[];
-  lookingForOther: string;
+
+  // Pitch lunch matching
+  primaryGoal: string;
+  primaryGoalOther: string;
+  additionalGoals: string[];
+  expertise: string[];
+  expertiseOther: string;
+  guestQuestion: string;
+  accessibilityNotes: string;
 }
 
 export const emptyEarlyCareerInput = (): EarlyCareerAbstractInput => ({
@@ -551,8 +960,13 @@ export const emptyEarlyCareerInput = (): EarlyCareerAbstractInput => ({
   researchStartYear: "",
   firstAppointmentYear: "",
   careerBreaks: "",
-  lookingFor: [],
-  lookingForOther: "",
+  primaryGoal: "",
+  primaryGoalOther: "",
+  additionalGoals: [],
+  expertise: [],
+  expertiseOther: "",
+  guestQuestion: "",
+  accessibilityNotes: "",
 });
 
 export function parseYear(value: string): number | null {
@@ -593,6 +1007,60 @@ export function getEarlyCareerFlags(
   };
 }
 
+function validateEcsMatching(input: EarlyCareerAbstractInput, errors: FieldErrors) {
+  const goals = ECS_GOALS as readonly string[];
+  const expertise = ECS_EXPERTISE as readonly string[];
+
+  // 1. One primary goal
+  if (![...goals, ECS_OTHER].includes(input.primaryGoal)) {
+    errors.primaryGoal = "Choose one primary goal.";
+  } else if (input.primaryGoal === ECS_OTHER) {
+    if (!str(input.primaryGoalOther)) errors.primaryGoalOther = "Please describe your goal.";
+    else if (str(input.primaryGoalOther).length > ECS_OTHER_MAX_CHARS) {
+      errors.primaryGoalOther = `Keep this to ${ECS_OTHER_MAX_CHARS} characters or fewer.`;
+    }
+  }
+
+  // 2. Up to two other goals, or "None"
+  const extra = input.additionalGoals;
+  if (extra.length === 0) {
+    errors.additionalGoals = `Select up to ${ECS_ADDITIONAL_GOALS_MAX} goals, or "None".`;
+  } else if (extra.some((v) => ![...goals, ECS_NONE].includes(v))) {
+    errors.additionalGoals = "Choose from the listed options.";
+  } else if (extra.includes(ECS_NONE) && extra.length > 1) {
+    errors.additionalGoals = `Choose "None" on its own, or pick goals.`;
+  } else if (extra.length > ECS_ADDITIONAL_GOALS_MAX) {
+    errors.additionalGoals = `Select up to ${ECS_ADDITIONAL_GOALS_MAX} additional goals.`;
+  } else if (extra.includes(input.primaryGoal)) {
+    errors.additionalGoals = "Choose goals other than your primary goal.";
+  }
+
+  // 3. Up to three kinds of expertise
+  if (input.expertise.length === 0) {
+    errors.expertise = `Select up to ${ECS_EXPERTISE_MAX}.`;
+  } else if (input.expertise.some((v) => ![...expertise, ECS_OTHER].includes(v))) {
+    errors.expertise = "Choose from the listed options.";
+  } else if (input.expertise.length > ECS_EXPERTISE_MAX) {
+    errors.expertise = `Select up to ${ECS_EXPERTISE_MAX}.`;
+  } else if (input.expertise.includes(ECS_OTHER)) {
+    if (!str(input.expertiseOther)) errors.expertiseOther = "Please specify.";
+    else if (str(input.expertiseOther).length > ECS_OTHER_MAX_CHARS) {
+      errors.expertiseOther = `Keep this to ${ECS_OTHER_MAX_CHARS} characters or fewer.`;
+    }
+  }
+
+  // 4. Question for a guest (75 words is a suggestion, not a limit)
+  if (!str(input.guestQuestion)) errors.guestQuestion = "Required.";
+  else if (str(input.guestQuestion).length > ECS_SHORT_ANSWER_MAX_CHARS) {
+    errors.guestQuestion = `Keep this to ${ECS_SHORT_ANSWER_MAX_CHARS} characters or fewer.`;
+  }
+
+  // 5. Optional
+  if (str(input.accessibilityNotes).length > ECS_SHORT_ANSWER_MAX_CHARS) {
+    errors.accessibilityNotes = `Keep this to ${ECS_SHORT_ANSWER_MAX_CHARS} characters or fewer.`;
+  }
+}
+
 export function validateEarlyCareerAbstract(
   input: EarlyCareerAbstractInput
 ): FieldErrors {
@@ -627,9 +1095,7 @@ export function validateEarlyCareerAbstract(
     }
   }
 
-  if (input.lookingFor.some((v) => !(ECS_LOOKING_FOR as readonly string[]).includes(v))) {
-    errors.lookingFor = "Choose from the listed options.";
-  }
+  validateEcsMatching(input, errors);
 
   return errors;
 }
@@ -637,9 +1103,8 @@ export function validateEarlyCareerAbstract(
 export function toEarlyCareerAbstractInput(
   body: Record<string, unknown>
 ): EarlyCareerAbstractInput {
-  const lookingFor = Array.isArray(body.lookingFor)
-    ? Array.from(new Set(body.lookingFor.map(str).filter(Boolean)))
-    : [];
+  const list = (v: unknown) =>
+    Array.isArray(v) ? Array.from(new Set(v.map(str).filter(Boolean))) : [];
   return {
     ...toCommonInput(body, ECS_DECLARATIONS),
     category: str(body.category),
@@ -651,7 +1116,12 @@ export function toEarlyCareerAbstractInput(
     researchStartYear: str(body.researchStartYear),
     firstAppointmentYear: str(body.firstAppointmentYear),
     careerBreaks: str(body.careerBreaks),
-    lookingFor,
-    lookingForOther: str(body.lookingForOther),
+    primaryGoal: str(body.primaryGoal),
+    primaryGoalOther: str(body.primaryGoalOther),
+    additionalGoals: list(body.additionalGoals),
+    expertise: list(body.expertise),
+    expertiseOther: str(body.expertiseOther),
+    guestQuestion: str(body.guestQuestion),
+    accessibilityNotes: str(body.accessibilityNotes),
   };
 }

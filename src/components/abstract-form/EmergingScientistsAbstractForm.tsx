@@ -10,12 +10,22 @@ import Link from "next/link";
 import {
   ES_CATEGORIES,
   ES_DECLARATIONS,
+  ES_OTHER,
+  ES_OTHER_LABEL,
+  ES_OTHER_MAX_CHARS,
+  ES_QUESTION_SECTIONS,
+  ES_SHORT_ANSWER_MAX_CHARS,
   ES_UNDER_AGE_MESSAGE,
   emptyEmergingInput,
+  esChoseOther,
   getCategoryGroup,
   getExplorerAgeStatus,
   validateEmergingAbstract,
   type EmergingAbstractInput,
+  type EsAnswers,
+  type EsOtherAnswers,
+  type EsQuestionSection,
+  type FieldErrors,
 } from "@/lib/abstractForm";
 import {
   ApplicantSection,
@@ -41,6 +51,127 @@ const KEY_DATES: [string, string][] = [
   ["Decks live on TNS website", "From 1 March 2027"],
   ["Summit", "27–29 April 2027, MaRS Discovery District, Toronto"],
 ];
+
+/** One of sections E, F and G, drawn from ES_QUESTION_SECTIONS. */
+function EsQuestionsSection(props: {
+  section: EsQuestionSection;
+  answers: EsAnswers;
+  other: EsOtherAnswers;
+  onAnswer: (key: string, value: string | string[]) => void;
+  onOther: (key: string, value: string) => void;
+  errors: FieldErrors;
+  disabled: boolean;
+}) {
+  const { section, answers, other, errors, disabled } = props;
+
+  return (
+    <section className={base.section}>
+      <div className={base.sectionHeader}>
+        <h2>
+          {section.letter}. {section.title}
+        </h2>
+      </div>
+
+      {section.questions.map((q, i) => {
+        const number = `${i + 1}. `;
+        const error = errors[`experience.${q.key}`];
+
+        if (q.type === "text") {
+          return (
+            <TextField
+              key={q.key}
+              name={q.key}
+              label={number + q.label}
+              value={(answers[q.key] as string) ?? ""}
+              onChange={(e) => props.onAnswer(q.key, e.target.value)}
+              required={q.required}
+              hint={q.hint}
+              multiline
+              rows={3}
+              maxLength={ES_SHORT_ANSWER_MAX_CHARS}
+              full
+              error={error}
+              disabled={disabled}
+            />
+          );
+        }
+
+        const value = answers[q.key];
+        const selected = Array.isArray(value) ? value : value ? [value] : [];
+        const toggle = (option: string, checked: boolean) => {
+          if (q.type === "single") {
+            props.onAnswer(q.key, checked ? option : "");
+            return;
+          }
+          props.onAnswer(
+            q.key,
+            checked ? [...selected, option] : selected.filter((v) => v !== option)
+          );
+        };
+
+        return (
+          <fieldset
+            key={q.key}
+            className={base.field}
+            data-invalid={error ? "true" : undefined}
+          >
+            <legend className={base.label}>
+              {number + q.label}
+              {q.required && <span className={base.required}>*</span>}
+            </legend>
+            <p className={base.hint}>
+              {q.type === "multi" ? "Select all that apply." : "Choose one."}
+            </p>
+            {q.hint && <p className={base.hint}>{q.hint}</p>}
+            <div className={base.checklist}>
+              {q.options.map((option) => {
+                const label = option === ES_OTHER ? ES_OTHER_LABEL : option;
+                if (q.type === "multi") {
+                  return (
+                    <CheckboxField
+                      key={option}
+                      checked={selected.includes(option)}
+                      onChange={(checked) => toggle(option, checked)}
+                      label={label}
+                      disabled={disabled}
+                    />
+                  );
+                }
+                return (
+                  <label key={option} className={styles.checkbox}>
+                    <input
+                      type="radio"
+                      name={`es-${q.key}`}
+                      value={option}
+                      checked={value === option}
+                      onChange={() => toggle(option, true)}
+                      disabled={disabled}
+                    />
+                    <span>{label}</span>
+                  </label>
+                );
+              })}
+            </div>
+            {esChoseOther(q, value) && (
+              <TextField
+                name={`${q.key}Other`}
+                label="Please specify"
+                value={other[q.key] ?? ""}
+                onChange={(e) => props.onOther(q.key, e.target.value)}
+                required
+                maxLength={ES_OTHER_MAX_CHARS}
+                full
+                error={errors[`experienceOther.${q.key}`]}
+                disabled={disabled}
+              />
+            )}
+            {error && <p className={styles.fieldError}>{error}</p>}
+          </fieldset>
+        );
+      })}
+    </section>
+  );
+}
 
 function isIneligibleExplorer(form: EmergingAbstractInput) {
   return (
@@ -92,7 +223,13 @@ export default function EmergingScientistsAbstractForm() {
     <section className={base.page}>
       <div className={base.shell}>
         <div className={base.hero}>
-          <h1>TNS2027 Abstract Submission Form: Emerging Scientists Program</h1>
+          <h1>
+            TNS2027 Abstract Submission Form
+            <span className={styles.heroSubtitle}>
+              The Emergence Experience: An experiential program for Emerging
+              Scientists
+            </span>
+          </h1>
           <p>
             <strong>Deadline - 26 January 2027</strong>
           </p>
@@ -351,7 +488,6 @@ export default function EmergingScientistsAbstractForm() {
                   Supervisor, teacher or mentor: name and email
                   <span className={base.required}>*</span>
                 </p>
-                <p className={base.hint}>Confirms the work is genuine</p>
                 <div className={base.grid2}>
                   <TextField {...f("supervisorName")} label="Name" required />
                   <TextField {...f("supervisorEmail")} label="Email" required type="email" />
@@ -442,9 +578,27 @@ export default function EmergingScientistsAbstractForm() {
             {/* D. Scientific Abstract Submission */}
             <ScientificAbstractSection {...sectionProps} letter="D" />
 
-            {/* E. Declarations */}
+            {/* E, F, G. Interests, networking and programme goals */}
+            {ES_QUESTION_SECTIONS.map((section) => (
+              <EsQuestionsSection
+                key={section.letter}
+                section={section}
+                answers={form.experience}
+                other={form.experienceOther}
+                onAnswer={(key, value) =>
+                  setField("experience", { ...form.experience, [key]: value })
+                }
+                onOther={(key, value) =>
+                  setField("experienceOther", { ...form.experienceOther, [key]: value })
+                }
+                errors={errors}
+                disabled={isSubmitting}
+              />
+            ))}
+
+            {/* H. Declarations */}
             <DeclarationsSection
-              letter="E"
+              letter="H"
               declarations={ES_DECLARATIONS}
               values={form.declarations}
               onToggle={setDeclaration}

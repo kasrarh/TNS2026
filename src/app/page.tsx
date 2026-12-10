@@ -36,9 +36,12 @@ export default function ShowcasePage() {
 					showGlobe={false}
 					actions={[
 						{ label: 'Register Now', href: '/tickets', variant: 'btn-primary' },
-						{ label: 'Become a Sponsor', href: '/sponsorship', variant: 'btn-primary' },
-						{ label: 'TNS2026', sublabel: 'Recap', href: '/TNS2026', variant: 'btn-secondary' },
+						{ label: 'Become a Sponsor', href: '/sponsorship', variant: 'btn-secondary' },
+						{ label: 'Call for Abstracts', sublabel: 'Now open', href: '/abstract-form', variant: 'btn-secondary' },
 					]}
+					afterActions={
+						<a className="hero-text-link" href="/TNS2026">Looking back: TNS2026 Recap →</a>
+					}
 				/>
 
 				<EngagementSection />

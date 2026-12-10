@@ -1,5 +1,5 @@
 /**
- * One-off runner for the multi-role dashboard indexes.
+ * One-off runner for the database indexes (dashboard roles, sessions, sponsors).
  * Index list matches src/lib/db/indexes.ts.
  *
  * Usage: node scripts/ensure-db-indexes.mjs
@@ -112,6 +112,16 @@ async function ensureIndexes(db) {
       expireAfterSeconds: 0,
       name: "sessions_expiresAt_ttl",
     },
+  ]);
+
+  await db.collection("sponsors_2027").createIndex(
+    { token: 1 },
+    { unique: true, name: "sponsors_token_unique" }
+  );
+
+  await db.collection("sponsor_form_submissions_2027").createIndexes([
+    { key: { sponsorId: 1, form: 1 }, name: "sponsor_forms_sponsorId_form" },
+    { key: { form: 1, submittedAt: -1 }, name: "sponsor_forms_form_submittedAt" },
   ]);
 }
 

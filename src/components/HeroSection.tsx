@@ -29,10 +29,12 @@ export interface HeroSectionProps {
   backgroundImage?: string;
   /** Optional looping, muted background video (mp4). */
   backgroundVideo?: string;
-  /** Poster/fallback image for the background video (also shown for reduced motion & small screens). */
+  /** Poster/fallback image for the background video (also shown for reduced motion). */
   backgroundPoster?: string;
   /** When false, the 3D globe column is omitted. Defaults to true. */
   showGlobe?: boolean;
+  /** Optional small content (e.g. a text link) shown beneath the action buttons. */
+  afterActions?: React.ReactNode;
 }
 
 function easeOutCubic(progress: number) {
@@ -51,21 +53,20 @@ export default function HeroSection({
   backgroundVideo,
   backgroundPoster,
   showGlobe = true,
+  afterActions,
 }: HeroSectionProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [ticketModal, setTicketModal] = useState(false);
   const [statCounts, setStatCounts] = useState<number[]>(stats.map(() => 0));
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  // Video is only rendered client-side once we know the viewer wants motion and
-  // isn't on a small screen, so mobile / reduced-motion users never download it.
+  // Video is only rendered client-side once we know the viewer wants motion,
+  // so reduced-motion users never download it.
   const [videoEnabled, setVideoEnabled] = useState(false);
 
   useEffect(() => {
     if (!backgroundVideo) return;
-    const query = window.matchMedia(
-      "(prefers-reduced-motion: reduce), (max-width: 768px)",
-    );
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setVideoEnabled(!query.matches);
     update();
     query.addEventListener("change", update);
@@ -188,7 +189,7 @@ export default function HeroSection({
                   {actions.map((action) =>
                     action.href ? (
                       <a
-                        key={action.label}
+                        key={`${action.label}-${action.sublabel ?? ""}`}
                         className={`btn ${action.variant ?? "btn-primary"}${action.sublabel ? " btn-stacked" : ""}`}
                         href={action.href}
                       >
@@ -196,7 +197,7 @@ export default function HeroSection({
                       </a>
                     ) : (
                       <button
-                        key={action.label}
+                        key={`${action.label}-${action.sublabel ?? ""}`}
                         type="button"
                         className={`btn ${action.variant ?? "btn-primary"}${action.sublabel ? " btn-stacked" : ""}`}
                         onClick={action.onClick}
@@ -207,6 +208,8 @@ export default function HeroSection({
                   )}
                 </div>
               )}
+
+              {afterActions && <div className="hero-after-actions">{afterActions}</div>}
             </div>
           </div>
         </div>

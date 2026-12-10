@@ -859,3 +859,216 @@
     margin-right: 1.5rem;
   }
 }
+
+/* ---- Sponsors (/admin/sponsors) ---- */
+.sponsor-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.sponsor-card {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.sponsor-card-inactive {
+  background: #f9fafb;
+  opacity: 0.8;
+}
+
+.sponsor-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.admin-app .sponsor-card h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.sponsor-card .admin-muted {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+}
+
+.sponsor-badge-tier {
+  background: #e0f2f1;
+  color: #155e63;
+}
+
+.sponsor-badge-review {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.sponsor-badge-muted {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.sponsor-statuses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sponsor-statuses li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.sponsor-status-name {
+  color: #374151;
+  font-weight: 600;
+}
+
+.sponsor-card-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.85rem;
+}
+
+.sponsor-card-controls .admin-card-actions {
+  margin-top: 0;
+}
+
+.sponsor-guest {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.sponsor-guest label,
+.sponsor-edit label,
+.sponsor-add label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.sponsor-number {
+  width: 6rem;
+}
+
+.sponsor-add {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+  margin: 0 1.25rem 1rem;
+  padding: 1rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 0.6rem;
+  background: #f8fafc;
+}
+
+.sponsor-add-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.sponsor-field-error {
+  color: #b91c1c;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.sponsor-filter-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.sponsor-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 34rem;
+}
+
+
+.admin-app .sponsor-subhead {
+  margin: 1.25rem 0 0.5rem;
+}
+
+.sponsor-submission {
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.6rem;
+  background: #fff;
+}
+
+.sponsor-submission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.admin-app .sponsor-submission h4 {
+  margin: 0;
+}
+
+.sponsor-submission-head .admin-card-actions {
+  margin-top: 0;
+  align-items: center;
+}
+
+.sponsor-answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sponsor-file-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sponsor-video {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed #e5e7eb;
+}
+
+.sponsor-toggle {
+  min-height: 0;
+}
+
+.sponsor-tier-edit {
+  margin-top: 0.85rem;
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+}

@@ -56,6 +56,9 @@ export default function Tns2027SignupsPage() {
           <Link href="/admin/speakers" className={adminNavLinkClass()}>
             Speakers
           </Link>
+          <Link href="/admin/sponsors" className={adminNavLinkClass()}>
+            Sponsors
+          </Link>
           <button type="button" onClick={handleLogout} className={adminLogoutClass()}>
             Logout
           </button>

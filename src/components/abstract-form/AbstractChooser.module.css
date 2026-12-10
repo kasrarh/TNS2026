@@ -1,0 +1,80 @@
+/* The /abstract-form landing page: one card per program. */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: var(--card-shadow);
+  padding: 32px 28px;
+  border-top: 4px solid var(--brand-2);
+}
+
+.kicker {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brand-2);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  color: #1c2830;
+}
+
+.tagline {
+  margin: 8px 0 20px;
+  font-style: italic;
+  color: #4a5862;
+  line-height: 1.5;
+}
+
+.meta {
+  margin: 0 0 24px;
+  flex: 1;
+}
+
+.meta dt {
+  margin-top: 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6a7780;
+}
+
+.meta dt:first-child {
+  margin-top: 0;
+}
+
+.meta dd {
+  margin: 4px 0 0;
+  color: #334048;
+  line-height: 1.55;
+}
+
+.cta {
+  align-self: flex-start;
+}
+
+.note {
+  margin: 24px 0 0;
+  color: rgba(238, 240, 243, 0.86);
+  line-height: 1.6;
+}
