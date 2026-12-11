@@ -33,7 +33,7 @@ export default function SponsorshipSection() {
       <div className="container">
         <div className="partner-strip">
           <h2 className="tx-dark partner-strip-title">
-            Meet Our TNS2027 Early Bird Spnsors
+            Meet Our TNS2027 Early Bird Sponsors
           </h2>
           <ul className="partner-strip-list">
             {partners.map((sponsor) => {
